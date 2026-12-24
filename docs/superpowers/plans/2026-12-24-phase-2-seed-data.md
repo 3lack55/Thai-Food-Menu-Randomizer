@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**สถานะ:** เจ้าของอนุมัติแผนนี้และ[ตารางแท็ก](../../seed-menu-tags.md)แล้ว กำลังลงมือทำ
+**สถานะ:** เจ้าของอนุมัติแผนนี้และ[ตารางแท็ก](../../seed-menu-tags.md)แล้ว ทำเสร็จแล้ว
 
 **Goal:** เปิดแอปแล้วมีเมนูตั้งต้น 82 เมนูอยู่ในเครื่อง และการอัปเดตชุดเมนูแก้แท็กที่ผิดได้โดยไม่ทับสิ่งที่ผู้ใช้แก้
 
@@ -521,18 +521,18 @@ test("ไม่พบเมนู แจ้ง error และไม่สร้
 
 หน้าจอนี้เป็นของชั่วคราวให้เจ้าของเห็นว่าข้อมูลใช้ได้จริง เฟส 3 จะแทนที่ด้วยหน้าสุ่ม
 
-- [ ] **Step 1: แก้ `App.tsx`** แสดงหัวข้อเดิมและข้อความตามสถานะ
+- [x] **Step 1: แก้ `App.tsx`** แสดงหัวข้อเดิมและข้อความตามสถานะ
   - `loading`: กำลังเตรียมเมนู
   - `ready`: มีเมนูพร้อมสุ่ม {menuCount} เมนู
   - `failed`: เปิดข้อมูลในเครื่องไม่ได้ ถ้าใช้โหมดไม่ระบุตัวตนอยู่ ให้เปิดในโหมดปกติ
 
-- [ ] **Step 2: แก้ `main.tsx`** สร้าง `AppDatabase` ตัวเดียว แสดง `loading` แล้วรอ `prepareDatabase` และนับเมนูก่อนแสดง `ready` ถ้า error ให้ `console.error` และแสดง `failed` จากนั้นเรียก `navigator.storage?.persist?.()` โดยไม่รอผลและไม่ให้ error ของมันกระทบแอป
+- [x] **Step 2: แก้ `main.tsx`** สร้าง `AppDatabase` ตัวเดียว แสดง `loading` แล้วรอ `prepareDatabase` และนับเมนูก่อนแสดง `ready` ถ้า error ให้ `console.error` และแสดง `failed` จากนั้นเรียก `navigator.storage?.persist?.()` โดยไม่รอผลและไม่ให้ error ของมันกระทบแอป
 
-- [ ] **Step 3: ตรวจในเบราว์เซอร์จริง** เปิด `npm run dev` ต้องเห็น "มีเมนูพร้อมสุ่ม 82 เมนู" แล้วรีเฟรชต้องยังได้ 82 รายงานตรง ๆ ว่าตรวจด้วยวิธีไหน
+- [x] **Step 3: ตรวจในเบราว์เซอร์จริง** เปิด `npm run dev` ต้องเห็น "มีเมนูพร้อมสุ่ม 82 เมนู" แล้วรีเฟรชต้องยังได้ 82 รายงานตรง ๆ ว่าตรวจด้วยวิธีไหน
 
-- [ ] **Step 4: ตรวจทั้งเฟส** `npm run lint`, `npm test` และ `npm run build` ต้องจบด้วย exit 0, `grep -rn "data/" src/domain` ต้องไม่พบ import จาก `src/data` และ `grep -rl tagDocument src` ต้องพบเฉพาะ `tagDocument.ts` กับ `seedMenus.test.ts`
+- [x] **Step 4: ตรวจทั้งเฟส** `npm run lint`, `npm test` และ `npm run build` ต้องจบด้วย exit 0, `grep -rn "data/" src/domain` ต้องไม่พบ import จาก `src/data` และ `grep -rl tagDocument src` ต้องพบเฉพาะ `tagDocument.ts` กับ `seedMenus.test.ts`
 
-- [ ] **Step 5: Commit** `feat: prepare menu data on startup` ติ๊กเกณฑ์เฟส 2 ข้อที่ตรวจแล้วในแผนหลัก ยกเว้นข้อที่เจ้าของต้องตรวจแท็กเอง จากนั้นรายงานผลและหยุดรอก่อนเริ่มเฟส 3
+- [x] **Step 5: Commit** `feat: prepare menu data on startup` ติ๊กเกณฑ์เฟส 2 ข้อที่ตรวจแล้วในแผนหลัก ยกเว้นข้อที่เจ้าของต้องตรวจแท็กเอง จากนั้นรายงานผลและหยุดรอก่อนเริ่มเฟส 3
 
 ## เกณฑ์ตรวจรับเฟส 2 อยู่ที่ไหน
 
