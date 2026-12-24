@@ -44,6 +44,15 @@ export function MenusIcon() {
   );
 }
 
+export function CollectionsIcon() {
+  return (
+    <Icon>
+      <rect x="4" y="9.500" width="16" height="11" rx="2.500" />
+      <path d="M6.500 6.500h11M9 3.500h6" />
+    </Icon>
+  );
+}
+
 export function HeartIcon() {
   return (
     <Icon>

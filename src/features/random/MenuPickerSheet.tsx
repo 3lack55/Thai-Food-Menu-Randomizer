@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { BottomSheet } from "../../components/BottomSheet";
-import { CATEGORY_LABELS } from "../../domain/label";
-import type { Category, MenuItem } from "../../domain/types";
+import { MenuChecklist } from "../../components/MenuChecklist";
 import { toggled } from "../../domain/toggled";
+import type { MenuItem } from "../../domain/types";
 
 type Props = { menus: MenuItem[]; pickedIds: string[]; onChange: (ids: string[]) => void; onClose: () => void };
 
@@ -18,21 +18,7 @@ export function MenuPickerSheet({ menus, pickedIds, onChange, onClose }: Props) 
 
   return (
     <BottomSheet title="เลือกเมนูที่จะสุ่ม" onClose={onClose}>
-      {(Object.keys(CATEGORY_LABELS) as Category[]).map((category) => {
-        const items = menus.filter((menu) => menu.category === category && !menu.hidden);
-        if (items.length === 0) return null;
-        return (
-          <fieldset key={category}>
-            <legend>{CATEGORY_LABELS[category]}</legend>
-            {items.map(({ id, name }) => (
-              <label key={id} className="option">
-                <input type="checkbox" checked={ids.includes(id)} onChange={() => toggle(id)} />
-                {name}
-              </label>
-            ))}
-          </fieldset>
-        );
-      })}
+      <MenuChecklist menus={menus} selected={ids} onToggle={toggle} />
     </BottomSheet>
   );
 }

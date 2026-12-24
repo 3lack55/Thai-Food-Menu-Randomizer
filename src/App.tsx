@@ -1,19 +1,21 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useState } from "react";
-import { MenusIcon, RandomIcon, SettingsIcon } from "./components/icons";
+import { CollectionsIcon, MenusIcon, RandomIcon, SettingsIcon } from "./components/icons";
 import { SaveNotice, SaveProvider } from "./components/save";
 import type { AppDatabase } from "./data/db";
 import { loadSnapshot } from "./data/snapshot";
 import type { Rng } from "./domain/types";
+import { CollectionsScreen } from "./features/collections/CollectionsScreen";
 import { WelcomeScreen } from "./features/exclusions/WelcomeScreen";
 import { MenusScreen } from "./features/menus/MenusScreen";
 import { RandomScreen } from "./features/random/RandomScreen";
-import { forgetMeal, newSession } from "./features/random/session";
+import { forgetMeal, newSession, setScope } from "./features/random/session";
 import { SettingsScreen } from "./features/settings/SettingsScreen";
 
 const TABS = [
   { id: "random", label: "สุ่ม", Icon: RandomIcon },
   { id: "menus", label: "เมนู", Icon: MenusIcon },
+  { id: "collections", label: "ชุด", Icon: CollectionsIcon },
   { id: "settings", label: "ตั้งค่า", Icon: SettingsIcon },
 ] as const;
 
@@ -55,6 +57,17 @@ export function App({ db, rng = Math.random, now = Date.now }: { db: AppDatabase
               />
             )}
             {tab === "menus" && <MenusScreen db={db} snapshot={snapshot} />}
+            {tab === "collections" && (
+              <CollectionsScreen
+                db={db}
+                snapshot={snapshot}
+                // เลือกชุดให้อย่างเดียว ผู้ใช้แตะสุ่มเอง
+                onRandomFrom={(id) => {
+                  setSession((current) => setScope(current, { kind: "collection", id }));
+                  setTab("random");
+                }}
+              />
+            )}
             {tab === "settings" && (
               <SettingsScreen
                 db={db}

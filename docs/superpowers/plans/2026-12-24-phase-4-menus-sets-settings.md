@@ -304,18 +304,18 @@ CollectionFormSheet: { db: AppDatabase; menus: MenuItem[]; collection: Collectio
 CollectionsScreen: { db: AppDatabase; snapshot: Snapshot; onRandomFrom: (collectionId: string) => void }
 ```
 
-- [ ] **Step 1: ย้ายเทสต์เข้า `src/` แล้วรันให้เห็นว่าไม่ผ่าน**
+- [x] **Step 1: ย้ายเทสต์เข้า `src/` แล้วรันให้เห็นว่าไม่ผ่าน**
 
 Run: `npx vitest run src/features/collections`
 Expected: FAIL เพราะยังไม่มีแท็บชุด
 
-- [ ] **Step 2: เขียนหน้าชุดและต่อเข้าแอป**
+- [x] **Step 2: เขียนหน้าชุดและต่อเข้าแอป**
 
 - จำนวนเมนูในชุดไม่นับเมนูที่ซ่อน แต่บันทึกแล้วเมนูที่ซ่อนต้องยังอยู่ในชุด
 - `onRandomFrom` ตั้งขอบเขตด้วย `setScope` แล้วเปิดแท็บสุ่ม
 - หน้าสุ่มกรณีชุดว่าง ใช้ปุ่ม "ไปที่ชุดเมนู" คู่กับ "เปลี่ยนขอบเขต"
 
-- [ ] **Step 3: ตรวจแล้ว commit**
+- [x] **Step 3: ตรวจแล้ว commit**
 
 Run: `npm test; npm run lint; npm run build`
 Expected: ผ่านทั้งหมด 275 ข้อ

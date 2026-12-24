@@ -25,7 +25,7 @@ export type RandomScreenProps = {
   onSession: (update: (session: Session) => Session) => void;
   rng: Rng;
   now: () => number;
-  onManage: (tab: "menus") => void;
+  onManage: (tab: "menus" | "collections") => void;
 };
 
 const EMPTY_TEXTS = {
@@ -171,9 +171,14 @@ export function RandomScreen({ db, snapshot, session: stored, onSession, rng, no
           </button>
         )}
         {empty === "scope" && scope.kind === "collection" && (
-          <button type="button" className="primary" onClick={() => setSheet("scope")}>
-            เปลี่ยนขอบเขต
-          </button>
+          <>
+            <button type="button" className="primary" onClick={() => onManage("collections")}>
+              ไปที่ชุดเมนู
+            </button>
+            <button type="button" className="secondary" onClick={() => setSheet("scope")}>
+              เปลี่ยนขอบเขต
+            </button>
+          </>
         )}
         {empty === "exclusions" && (
           <div className="row">
