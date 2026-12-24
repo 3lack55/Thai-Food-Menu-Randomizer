@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**สถานะ:** เจ้าของอนุมัติแผนนี้และ[ตารางแท็กใหม่](../../seed-menu-tags.md)แล้ว กำลังดำเนินการ
+**สถานะ:** เจ้าของอนุมัติแผนนี้และ[ตารางแท็กใหม่](../../seed-menu-tags.md)แล้ว ดำเนินการเสร็จแล้ว
 
 **Goal:** กติกาแยกได้ว่าส่วนผสมไหนมีแน่และส่วนผสมไหนต้องถามร้าน บอกเหตุผลของทุกเมนูที่ถูกตัด และให้ผู้ใช้ยืนยันรายเมนูว่ากินได้
 
@@ -647,8 +647,8 @@ describe("ยืนยันว่ากินได้", () => {
 
 ### Task 4: ตรวจทั้งเฟส
 
-- [ ] **Step 1: ตรวจฐานข้อมูลเดิมในเบราว์เซอร์จริง** ใช้โปรไฟล์เดียวกันตลอด: เปิดแอปจาก commit ก่อนเริ่มเฟสนี้ให้สร้างฐานข้อมูล ตั้ง `favorite` ของ `seed-pad-thai` เป็น true ใน IndexedDB แล้วเปิดแอปรุ่นใหม่ที่ origin เดิม ต้องเห็น 82 เมนู, `seed-pad-thai` ยังเป็นโปรดและมี `peanut` ใน `mayContain`, `confirmedSafe` เป็น array ว่าง และ `seedVersion` เป็น 2 รายงานตรง ๆ ว่าตรวจด้วยวิธีไหน
+- [x] **Step 1: ตรวจฐานข้อมูลเดิมในเบราว์เซอร์จริง** ใช้โปรไฟล์เดียวกันตลอด: เปิดแอปจาก commit ก่อนเริ่มเฟสนี้ให้สร้างฐานข้อมูล ตั้ง `favorite` ของ `seed-pad-thai` เป็น true ใน IndexedDB แล้วเปิดแอปรุ่นใหม่ที่ origin เดิม ต้องเห็น 82 เมนู, `seed-pad-thai` ยังเป็นโปรดและมี `peanut` ใน `mayContain`, `confirmedSafe` เป็น array ว่าง และ `seedVersion` เป็น 2 รายงานตรง ๆ ว่าตรวจด้วยวิธีไหน
 
-- [ ] **Step 2: ตรวจทั้งเฟส** `npm run lint`, `npm test` และ `npm run build` ต้องจบด้วย exit 0 และ `grep -rnE "unverifiedCut|\"blocked\"" src` ต้องไม่พบ
+- [x] **Step 2: ตรวจทั้งเฟส** `npm run lint`, `npm test` และ `npm run build` ต้องจบด้วย exit 0 และ `grep -rnE "unverifiedCut|\"blocked\"" src` ต้องไม่พบ
 
-- [ ] **Step 3: Commit** ติ๊กเกณฑ์เฟส 2.5 ที่ตรวจแล้วในแผนหลัก ยกเว้นข้อที่เจ้าของต้องตรวจตาราง ข้อความ `docs: mark phase 2.5 complete` แล้วรายงานผลและหยุดรอก่อนเริ่มเฟส 3
+- [x] **Step 3: Commit** ติ๊กเกณฑ์เฟส 2.5 ที่ตรวจแล้วในแผนหลัก ยกเว้นข้อที่เจ้าของต้องตรวจตาราง ข้อความ `docs: mark phase 2.5 complete` แล้วรายงานผลและหยุดรอก่อนเริ่มเฟส 3
