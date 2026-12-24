@@ -1,6 +1,6 @@
 // src/domain/label.test.ts
 import { expect, test } from "vitest";
-import { buildLabel } from "./label";
+import { buildLabel, PROTEIN_LABELS, SPICE_LABELS } from "./label";
 import type { PickResult } from "./pick";
 import { makeMenu } from "./testFixtures";
 
@@ -11,6 +11,13 @@ const kaprao = makeMenu({
   name: "ข้าวผัดกะเพรา", proteinOptions: ["pork", "crispy_pork", "chicken", "none"], spiceOptions: [1, 2, 3],
 });
 
+test("คำที่ใช้บนหน้าจอ", () => {
+  expect(PROTEIN_LABELS).toEqual({
+    pork: "หมู", crispy_pork: "หมูกรอบ", chicken: "ไก่", beef: "เนื้อ", duck: "เป็ด", fish: "ปลา",
+    shrimp: "กุ้ง", squid: "ปลาหมึก", tofu: "เต้าหู้", egg: "ไข่", none: "ไม่ใส่เนื้อ",
+  });
+  expect(SPICE_LABELS).toEqual({ 0: "ไม่เผ็ด", 1: "เผ็ดน้อย", 2: "เผ็ดกลาง", 3: "เผ็ดมาก" });
+});
 test("แสดงครบทุกส่วนตามลำดับ", () => {
   const addOn = { name: "ไข่ดาว", contains: ["egg" as const] };
   expect(buildLabel(kaprao, result({ protein: "crispy_pork", spice: 2, addOn }))).toBe(

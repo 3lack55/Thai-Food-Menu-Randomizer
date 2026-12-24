@@ -37,6 +37,7 @@ describe("ตัวกรอง", () => {
     ["ในกลุ่มเดียวกันเป็นหรือ", { proteins: ["chicken", "beef"] }, ["rice", "curry"]],
     ["ข้ามกลุ่มเป็นและ", { proteins: ["chicken", "beef"], prices: [3] }, ["curry"]],
     ["ความเผ็ด", { spices: [2] }, ["rice"]],
+    ["งบ ไม่รวมเมนูที่ยังไม่ระบุราคา", { prices: [1] }, ["rice"]],
     ["แหล่งที่มา", { sources: ["cook"] }, ["curry"]],
   ])("%s", (_name, filters, expected) => {
     expect(ids(pool({ menus, filters: only(filters) }).matched)).toEqual(expected);
@@ -61,6 +62,9 @@ describe("จำนวนและสาเหตุที่หมด", () => {
     const result = pool({ menus: [a, b, c], shownMenuIds: ["a"], history: restB });
     expect([ids(result.matched), ids(result.fresh), ids(result.available)]).toEqual([["a", "b", "c"], ["b", "c"], ["c"]]);
     expect(result).toMatchObject({ restingCount: 1, emptyReason: null });
+  });
+  test("จำนวนที่พักอยู่รวมเมนูที่ออกแล้วในรอบ", () => {
+    expect(pool({ menus: [a, b, c], shownMenuIds: ["b"], history: restB }).restingCount).toBe(1);
   });
   test("นับเมนูที่ถูกตัดเพราะยังไม่ระบุส่วนผสม", () => {
     const menus = [a, makeMenu({ id: "u", ingredientsKnown: false })];

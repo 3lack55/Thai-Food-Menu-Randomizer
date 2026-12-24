@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**สถานะ:** รอเจ้าของตรวจ ห้ามเริ่มจนกว่าจะอนุมัติ
+**สถานะ:** เสร็จแล้ว ตอนตรวจงานพบว่าเทสต์ในแผนนี้ยังไม่ครอบคลุมบางกฎ จึงเพิ่มเทสต์ในโค้ด ให้ยึดไฟล์เทสต์ใน `src/domain/` เป็นหลัก
 
 **Goal:** ได้โปรเจกต์ที่รัน ทดสอบ และ build ได้ พร้อมกติกาการสุ่มทั้งหมดเป็นฟังก์ชันล้วนที่มีเทสต์ครบ โดยยังไม่มีหน้าจอใช้งานจริง
 

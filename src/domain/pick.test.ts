@@ -1,6 +1,6 @@
 // src/domain/pick.test.ts
 import { describe, expect, test } from "vitest";
-import { pick, type PickInput, type PickResult } from "./pick";
+import { NO_FILTERS, pick, type PickInput, type PickResult } from "./pick";
 import { makeInput, makeMenu, seededRng } from "./testFixtures";
 import type { Exclusion, MenuItem } from "./types";
 
@@ -66,6 +66,21 @@ describe("น้ำหนักและตัวเลือก", () => {
     expect(withAddOn).toBeGreaterThan(0.47);
     expect(withAddOn).toBeLessThan(0.53);
     expect(new Set(results.map((r) => r.addOn?.name))).toEqual(new Set([undefined, "ไข่ดาว", "ไข่เจียว"]));
+  });
+  test("เนื้อและความเผ็ดออกครบทุกตัวเลือกที่ผ่านตัวกรอง", () => {
+    const menus = [makeMenu({ proteinOptions: ["pork", "chicken", "beef"], spiceOptions: [0, 1, 2, 3] })];
+    const filters = { ...NO_FILTERS, proteins: ["pork" as const, "beef" as const], spices: [1 as const, 2 as const] };
+    const results = sample({ menus, filters }, 200);
+    expect(new Set(results.map((r) => r.protein))).toEqual(new Set(["pork", "beef"]));
+    expect(new Set(results.map((r) => r.spice))).toEqual(new Set([1, 2]));
+  });
+  test("ของเพิ่มที่ไม่กินไม่ออก แม้เมนูยังมีของเพิ่มอื่น", () => {
+    const addOns = [{ name: "กากหมู", contains: ["pork" as const] }, { name: "ไข่ดาว", contains: ["egg" as const] }];
+    const exclusions: Exclusion[] = [
+      { target: { kind: "builtin", ingredient: "pork" }, level: "allergy", allowedSeasonings: [] },
+    ];
+    const results = sample({ menus: [makeMenu({ addOns })], exclusions }, 200);
+    expect(new Set(results.map((r) => r.addOn?.name))).toEqual(new Set([undefined, "ไข่ดาว"]));
   });
   test("ช่องที่ยังไม่ระบุได้ null", () => {
     const menus = [makeMenu({ proteinOptions: [], spiceOptions: [] })];
