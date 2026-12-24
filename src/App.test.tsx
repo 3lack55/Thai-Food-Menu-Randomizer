@@ -7,7 +7,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { App } from "./App";
 import riceEgg from "./assets/rice-egg.svg";
 import { AppDatabase, DEFAULT_SETTINGS } from "./data/db";
-import { makeMenu } from "./domain/testFixtures";
+import { allergy, dislike, makeMenu, reason } from "./domain/testFixtures";
 import type { Collection, CustomIngredient, HistoryEntry, MenuItem, Settings } from "./domain/types";
 
 const NOW = new Date(2026, 0, 15, 12).getTime();
@@ -193,6 +193,58 @@ describe("ตัวกรองและขอบเขต", () => {
     await user.click(button("เสร็จ"));
     await screen.findByText(/^สุ่มได้ 1 เมนู/);
     expect((await db.settings.get("settings"))?.pickedMenuIds).toEqual(["noodle"]);
+  });
+});
+
+describe("สิ่งที่ไม่กิน", () => {
+  const padThai = makeMenu({ id: "pad", name: "ผัดไทย", mayContain: ["peanut", "shrimp"] });
+  const massaman = makeMenu({ id: "mas", name: "มัสมั่น", contains: ["peanut"] });
+
+  test("เห็นเมนูที่ถูกตัดพร้อมเหตุผลทุกข้อ ยืนยันแล้วกลับมา และยกเลิกได้", async () => {
+    const user = await open({ menus: [padThai, massaman], settings: { exclusions: [allergy("peanut"), allergy("shrimp")] } });
+    expect(screen.getByRole("status").textContent).toBe("ทุกเมนูมีสิ่งที่คุณไม่กิน");
+    expect(button("เปลี่ยนขอบเขต")).toBeTruthy();
+    await user.click(button("ดูเมนูที่ถูกตัด"));
+    const cut = within(screen.getByRole("list", { name: "ถูกตัดออก" })).getAllByRole("listitem").map((item) => item.textContent);
+    expect(cut[0]).toContain("บางร้านใส่ถั่วลิสง (แพ้), บางร้านใส่กุ้ง (แพ้)");
+    expect(cut[1]).toContain("มีถั่วลิสง (แพ้)");
+    await user.click(button("ฉันกินมัสมั่นได้"));
+    await user.click(await screen.findByRole("button", { name: "ยกเลิกการยืนยันมัสมั่น" }));
+    await waitFor(() => noButton("ยกเลิกการยืนยันมัสมั่น"));
+    await user.click(await screen.findByRole("button", { name: "ฉันกินมัสมั่นได้" }));
+    await screen.findByRole("button", { name: "ยกเลิกการยืนยันมัสมั่น" });
+    await user.click(button("เสร็จ"));
+    expect(button("ตัดออก 1 เมนู")).toBeTruthy();
+    await user.click(button("สุ่มให้เลย"));
+    expect(title()).toBe("มัสมั่น");
+    expect(screen.getByRole("note").textContent).toBe("คุณยืนยันว่ากินได้: ถั่วลิสง");
+    expect(screen.getByText("แท็กส่วนผสมอิงสูตรทั่วไป ถ้าแพ้อาหารให้ถามร้านทุกครั้ง")).toBeTruthy();
+  });
+  test("เตือนให้ถามร้านครบทุกสิ่ง และไม่ขึ้นข้อความคนแพ้เมื่อแค่ไม่ชอบ", async () => {
+    const user = await open({ menus: [padThai], settings: { exclusions: [dislike("peanut"), dislike("shrimp")] } });
+    noButton(/ตัดออก|ยืนยันไว้/);
+    await user.click(button("สุ่มให้เลย"));
+    expect(screen.getByRole("note").textContent).toBe("ถามร้านก่อนสั่ง: มีถั่วลิสงหรือกุ้งไหม ขอไม่ใส่ได้หรือเปล่า");
+    expect(screen.queryByText(/ถ้าแพ้อาหารให้ถามร้านทุกครั้ง/)).toBeNull();
+  });
+  test("ไม่มีเมนูถูกตัดแต่มีที่ยืนยันไว้ ยังเปิดไปยกเลิกได้", async () => {
+    const user = await open({
+      menus: [{ ...massaman, confirmedSafe: [reason("peanut")] }], settings: { exclusions: [allergy("peanut")] },
+    });
+    await user.click(button("ยืนยันไว้ 1 เมนู"));
+    expect(screen.getByText("ไม่มีเมนูที่ถูกตัดออก")).toBeTruthy();
+    expect(button("ยกเลิกการยืนยันมัสมั่น")).toBeTruthy();
+  });
+  test("ยังไม่ระบุส่วนผสม และแพ้สิ่งที่พิมพ์เอง บอกไว้ในผล", async () => {
+    const custom = { ...allergy("peanut"), target: { kind: "custom" as const, customId: "k" } };
+    const user = await open({
+      menus: [makeMenu({ name: "เมนูใหม่", ingredientsKnown: false, confirmedSafe: [reason("unverified:custom:k")] })],
+      customIngredients: [{ id: "k", name: "ผักชี" }], settings: { exclusions: [custom] },
+    });
+    await user.click(button("สุ่มให้เลย"));
+    expect(screen.getByText("ยังไม่ระบุส่วนผสม")).toBeTruthy();
+    expect(screen.getByRole("note").textContent).toBe("ยังไม่ระบุส่วนผสม อาจมีผักชี แต่คุณยืนยันว่ากินได้");
+    expect(screen.getByText("แอปยังไม่รู้ว่าเมนูไหนมีผักชี จะตัดเฉพาะเมนูที่คุณติดแท็กเอง")).toBeTruthy();
   });
 });
 

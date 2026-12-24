@@ -3,10 +3,12 @@ import { Cup } from "../../components/Cup";
 import { FoodArt } from "../../components/FoodArt";
 import { CaretIcon } from "../../components/icons";
 import type { AppDatabase } from "../../data/db";
+import { confirmSafe, undoConfirmedSafe } from "../../data/menus";
 import { recordMeal, saveSettings, type Snapshot } from "../../data/snapshot";
 import { buildLabel } from "../../domain/label";
 import { NO_FILTERS, type Filters } from "../../domain/pick";
 import type { Category, Rng } from "../../domain/types";
+import { CutMenusSheet } from "./CutMenusSheet";
 import { FilterBar } from "./FilterBar";
 import { MenuPickerSheet } from "./MenuPickerSheet";
 import { ResultView } from "./ResultView";
@@ -35,7 +37,7 @@ const EMPTY_TEXTS = {
 };
 
 export function RandomScreen({ db, snapshot, session: stored, onSession, rng, now }: RandomScreenProps) {
-  const [sheet, setSheet] = useState<"scope" | "picker" | null>(null);
+  const [sheet, setSheet] = useState<"scope" | "picker" | "cut" | null>(null);
   const scopeButton = useRef<HTMLButtonElement>(null);
   const session = activeSession(stored, snapshot);
   const pool = poolOf(session, snapshot, now());
@@ -77,6 +79,13 @@ export function RandomScreen({ db, snapshot, session: stored, onSession, rng, no
   // "shown" ไม่เกิดบนหน้านี้ เพราะยังไม่มีผลแปลว่ายังไม่มีเมนูที่ออกไปแล้ว
   const empty = pool.emptyReason === "shown" ? null : pool.emptyReason;
   const available = pool.matched.length - pool.restingCount;
+  const confirmed = menus.filter(({ hidden, confirmedSafe }) => !hidden && confirmedSafe.length > 0);
+  const cutLabel =
+    pool.cut.length > 0
+      ? `ตัดออก ${pool.cut.length} เมนู`
+      : confirmed.length > 0
+        ? `ยืนยันไว้ ${confirmed.length} เมนู`
+        : null;
   const changeFilters = (next: Filters) => onSession((current) => setFilters(current, next));
 
   return (
@@ -116,15 +125,21 @@ export function RandomScreen({ db, snapshot, session: stored, onSession, rng, no
         </button>
       )}
 
-      {!empty && (
+      {(!empty || cutLabel) && (
         <div className="counts row between">
-          {available > 0 ? (
-            <p>
-              สุ่มได้ {available} เมนู{" "}
-              {pool.restingCount > 0 && <span className="muted">พักอยู่ {pool.restingCount}</span>}
-            </p>
-          ) : (
-            <p>พักอยู่ทั้ง {pool.restingCount} เมนู</p>
+          {!empty &&
+            (available > 0 ? (
+              <p>
+                สุ่มได้ {available} เมนู{" "}
+                {pool.restingCount > 0 && <span className="muted">พักอยู่ {pool.restingCount}</span>}
+              </p>
+            ) : (
+              <p>พักอยู่ทั้ง {pool.restingCount} เมนู</p>
+            ))}
+          {cutLabel && (
+            <button type="button" className="link" onClick={() => setSheet("cut")}>
+              {cutLabel}
+            </button>
           )}
         </div>
       )}
@@ -140,8 +155,13 @@ export function RandomScreen({ db, snapshot, session: stored, onSession, rng, no
             เลือกเมนู
           </button>
         )}
+        {empty === "exclusions" && (
+          <button type="button" className="primary" onClick={() => setSheet("cut")}>
+            ดูเมนูที่ถูกตัด
+          </button>
+        )}
         {((empty === "scope" && scope.kind !== "picked") || empty === "exclusions") && (
-          <button type="button" className="primary" onClick={() => setSheet("scope")}>
+          <button type="button" className={empty === "scope" ? "primary" : "secondary"} onClick={() => setSheet("scope")}>
             เปลี่ยนขอบเขต
           </button>
         )}
@@ -159,6 +179,20 @@ export function RandomScreen({ db, snapshot, session: stored, onSession, rng, no
           pickedCount={visible(settings.pickedMenuIds).length}
           onChange={(next) => onSession((current) => setScope(current, next))}
           onPickMenus={() => setSheet("picker")}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {sheet === "cut" && (
+        <CutMenusSheet
+          cut={pool.cut}
+          confirmed={confirmed}
+          customNames={snapshot.customNames}
+          onConfirm={(id, reasons) => {
+            confirmSafe(db, id, reasons).catch((error: unknown) => console.error(error));
+          }}
+          onUndo={(id) => {
+            undoConfirmedSafe(db, id).catch((error: unknown) => console.error(error));
+          }}
           onClose={() => setSheet(null)}
         />
       )}
