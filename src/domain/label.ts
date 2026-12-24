@@ -66,10 +66,12 @@ export function hazardLabel(hazard: Hazard, customNames: CustomNames = {}): stri
   }
 }
 
+const UNVERIFIED = "unverified:";
+
 export function reasonText({ hazard, level, certain }: CutReason, customNames: CustomNames = {}): string {
   const label = hazardLabel(hazard, customNames);
   // ข้อความของเมนูที่ยังไม่ระบุส่วนผสมบอกความไม่แน่นอนอยู่ในตัวแล้ว
-  if (hazard.startsWith("unverified:")) return label;
+  if (hazard.startsWith(UNVERIFIED)) return label;
   return `${certain ? "มี" : "บางร้านใส่"}${label} (${level === "allergy" ? "แพ้" : "ไม่ชอบ"})`;
 }
 
@@ -81,8 +83,6 @@ export function customAllergyNote(exclusions: Exclusion[], customNames: CustomNa
   if (names.length === 0) return null;
   return `แอปยังไม่รู้ว่าเมนูไหนมี${[...new Set(names)].join("หรือ")} จะตัดเฉพาะเมนูที่คุณติดแท็กเอง`;
 }
-
-const UNVERIFIED = "unverified:";
 
 export function warningTexts(warnings: Warning[], customNames: CustomNames = {}): string[] {
   const labels = (kind: Warning["kind"], unverified = false) => {

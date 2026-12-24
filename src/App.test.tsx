@@ -174,13 +174,14 @@ describe("ตัวกรองและขอบเขต", () => {
     const user = await open({ menus: mixed, collections: [{ id: "c", name: "มื้อดึก", menuIds: ["noodle"] }] });
     await user.click(button("จากทุกเมนู"));
     await user.click(screen.getByRole("radio", { name: "ชุด มื้อดึก (1 เมนู)" }));
+    expect(screen.getByRole<HTMLInputElement>("radio", { name: "ชุด มื้อดึก (1 เมนู)" }).checked).toBe(true);
     await user.click(button("เสร็จ"));
     expect(button("จากชุด มื้อดึก")).toBeTruthy();
     await user.click(button("สุ่มให้เลย"));
     expect(title()).toBe("เส้น");
   });
   test("เลือกเอง ติ๊กหลายเมนูติดกันแล้วจำไว้ในเครื่อง เมนูที่ซ่อนไม่อยู่ในรายการ", async () => {
-    const user = await open({ menus: [...mixed, makeMenu({ id: "hidden", name: "ซ่อนอยู่", hidden: true })] });
+    const user = await open({ menus: [...mixed, makeMenu({ id: "hidden", name: "ซ่อนอยู่", hidden: true })], settings: { pickedMenuIds: ["hidden"] } });
     await user.click(button("จากทุกเมนู"));
     await user.click(screen.getByRole("radio", { name: "เลือกเอง (0 เมนู)" }));
     await user.click(button("เสร็จ"));
@@ -191,8 +192,18 @@ describe("ตัวกรองและขอบเขต", () => {
     await user.click(screen.getByRole("checkbox", { name: "เส้น" }));
     await user.click(screen.getByRole("checkbox", { name: "ข้าว" }));
     await user.click(button("เสร็จ"));
+    // ปุ่มที่เปิดแผ่นหายไปแล้ว โฟกัสต้องไม่หลุดไปที่ต้นหน้า
+    expect(document.activeElement).toBe(button("จากที่เลือกเอง"));
     await screen.findByText(/^สุ่มได้ 1 เมนู/);
-    expect((await db.settings.get("settings"))?.pickedMenuIds).toEqual(["noodle"]);
+    expect((await db.settings.get("settings"))?.pickedMenuIds).toEqual(["hidden", "noodle"]);
+  });
+  test("แตะพื้นหลังปิดแผ่น แตะในแผ่นไม่ปิด", async () => {
+    const user = await open({ menus: mixed });
+    await user.click(button("งบ"));
+    await user.click(screen.getByRole("heading", { name: "งบ" }));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    await user.click(screen.getByRole("dialog"));
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
 
@@ -209,7 +220,9 @@ describe("สิ่งที่ไม่กิน", () => {
     expect(cut[0]).toContain("บางร้านใส่ถั่วลิสง (แพ้), บางร้านใส่กุ้ง (แพ้)");
     expect(cut[1]).toContain("มีถั่วลิสง (แพ้)");
     await user.click(button("ฉันกินมัสมั่นได้"));
-    await user.click(await screen.findByRole("button", { name: "ยกเลิกการยืนยันมัสมั่น" }));
+    await screen.findByRole("button", { name: "ยกเลิกการยืนยันมัสมั่น" });
+    expect(within(screen.getByRole("list", { name: "ที่ยืนยันไว้" })).getByRole("listitem").textContent).toContain("มีถั่วลิสง (แพ้)");
+    await user.click(button("ยกเลิกการยืนยันมัสมั่น"));
     await waitFor(() => noButton("ยกเลิกการยืนยันมัสมั่น"));
     await user.click(await screen.findByRole("button", { name: "ฉันกินมัสมั่นได้" }));
     await screen.findByRole("button", { name: "ยกเลิกการยืนยันมัสมั่น" });
@@ -229,11 +242,23 @@ describe("สิ่งที่ไม่กิน", () => {
   });
   test("ไม่มีเมนูถูกตัดแต่มีที่ยืนยันไว้ ยังเปิดไปยกเลิกได้", async () => {
     const user = await open({
-      menus: [{ ...massaman, confirmedSafe: [reason("peanut")] }], settings: { exclusions: [allergy("peanut")] },
+      menus: [
+        { ...massaman, confirmedSafe: [reason("peanut")] },
+        { ...padThai, hidden: true, confirmedSafe: [reason("peanut")] },
+      ],
+      settings: { exclusions: [allergy("peanut")] },
     });
     await user.click(button("ยืนยันไว้ 1 เมนู"));
     expect(screen.getByText("ไม่มีเมนูที่ถูกตัดออก")).toBeTruthy();
     expect(button("ยกเลิกการยืนยันมัสมั่น")).toBeTruthy();
+  });
+  test("รายการไม่กินเปลี่ยนขณะผลแสดงอยู่ ผลเดิมหายไปและเมนูนั้นถูกตัด", async () => {
+    const user = await open({ menus: [massaman] });
+    await user.click(button("สุ่มให้เลย"));
+    expect(title()).toBe("มัสมั่น");
+    await db.settings.update("settings", { exclusions: [allergy("peanut")] });
+    await waitFor(() => noButton("เอาอันนี้"));
+    expect(screen.getByRole("status").textContent).toBe("ทุกเมนูมีสิ่งที่คุณไม่กิน");
   });
   test("ยังไม่ระบุส่วนผสม และแพ้สิ่งที่พิมพ์เอง บอกไว้ในผล", async () => {
     const custom = { ...allergy("peanut"), target: { kind: "custom" as const, customId: "k" } };
