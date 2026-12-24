@@ -83,3 +83,4 @@ legend { padding: 12px 0 4px; font-weight: 700; color: var(--sub); }
 .warning p { text-wrap: balance; }
 @media (max-width: 379px) { .chip { padding: 0 2px 0 6px; font-size: 14px; } }
 @media (max-height: 700px) { .result-art { min-height: 130px; } .result-art .food-art { width: 40%; } .stick { display: none; } }
+.badge { align-self: flex-start; padding: 4px 12px; border-radius: 12px; background: var(--warn); color: var(--warn-ink); font-size: 14px; font-weight: 600; }
