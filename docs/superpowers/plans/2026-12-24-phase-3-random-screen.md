@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**สถานะ:** เจ้าของอนุมัติแล้ว กำลังดำเนินการ
+**สถานะ:** เจ้าของอนุมัติแล้ว ทำเสร็จแล้ว
 
 **Goal:** เปิดแอปมาเจอหน้าสุ่มตามแบบที่เจ้าของเลือก สุ่มได้ในแตะเดียว กรองและเลือกขอบเขตได้ เห็นคำเตือนกับเมนูที่ถูกตัด และเลือกสีได้ 4 สี
 
@@ -543,7 +543,7 @@ git commit -m "feat: add app shell with four selectable themes"
   - `MenuPickerSheet({ menus, pickedIds, onChange, onClose })` โดย `onChange: (ids: string[]) => void`
   - `ResultView({ session, snapshot, menu, result, hasOthers, onAccept, onReroll, onRestart })` โดย `onAccept: () => Promise<void>`
 
-- [ ] **Step 1: เพิ่มเทสต์ก่อนเทสต์เลือกสี** พร้อม import `describe`, `within` และ `riceEgg` จาก `./assets/rice-egg.svg`
+- [x] **Step 1: เพิ่มเทสต์ก่อนเทสต์เลือกสี** พร้อม import `describe`, `within` และ `riceEgg` จาก `./assets/rice-egg.svg`
 
 ```tsx
 // src/App.test.tsx
@@ -707,12 +707,12 @@ describe("ตัวกรองและขอบเขต", () => {
 });
 ```
 
-- [ ] **Step 2: รันให้เห็นว่าไม่ผ่าน**
+- [x] **Step 2: รันให้เห็นว่าไม่ผ่าน**
 
 Run: `npx vitest run src/App.test.tsx`
 Expected: FAIL เพราะยังไม่มีปุ่ม "สุ่มให้เลย"
 
-- [ ] **Step 3: ทำหน้าก่อนสุ่ม**
+- [x] **Step 3: ทำหน้าก่อนสุ่ม**
 
 - เรียงจากบน: หัวข้อกับปุ่มขอบเขต (`จากทุกเมนู`, `จากที่เลือกเอง`, `จากชุด <ชื่อ>`), ประเภท 6 ปุ่มพร้อมภาพ (`ข้าว`, `เส้น`, `แกง ต้ม`, `ผัด ทอด`, `ยำ อีสาน`, `น้ำพริก`) ใช้ `aria-pressed`, ตัวกรอง 4 ปุ่ม, กระบอกที่เป็นปุ่มสุ่มด้วย, จำนวนเมนู, ปุ่ม "สุ่มให้เลย"
 - ตัวกรองที่เลือกแล้วแสดงจำนวนต่อท้าย เช่น `งบ 1`
@@ -726,14 +726,14 @@ Expected: FAIL เพราะยังไม่มีปุ่ม "สุ่ม
 | `exclusions` | ทุกเมนูมีสิ่งที่คุณไม่กิน | "เปลี่ยนขอบเขต" (Task 5 เพิ่ม "ดูเมนูที่ถูกตัด") |
 | `filters` | ไม่มีเมนูที่ตรงกับตัวกรอง | "ล้างตัวกรอง" |
 
-- [ ] **Step 4: ทำหน้าผลลัพธ์**
+- [x] **Step 4: ทำหน้าผลลัพธ์**
 
 - เรียงจากบน: ภาพอาหาร, "เซียมซีบอกว่า", ชื่อเมนู (`h1`), รายละเอียดจาก `optionLabels`, ป้าย "ยังไม่ระบุส่วนผสม", คำเตือนใน `role="note"`, ข้อความจาก `customAllergyNote`, ข้อความคนแพ้เมื่อมีรายการระดับแพ้, ข้อความผ่อนช่วงพัก, ปุ่ม
 - ใส่ `key={session.round.shownMenuIds.length}` ที่ `ResultView` เพื่อเริ่ม state ใหม่ทุกครั้งที่ผลเปลี่ยน และย้ายโฟกัสไปที่ชื่อเมนูให้โปรแกรมอ่านหน้าจออ่าน
 - "ขอใหม่" แสดงเมื่อ `canReroll` และ `pool.fresh` ยังเหลือ ถ้ายังมีสิทธิ์แต่ไม่เหลือเมนู ให้แสดง "ไม่มีเมนูอื่นที่ตรงเงื่อนไขแล้ว"
 - "เอาอันนี้" ปิดทุกปุ่มระหว่างบันทึก บันทึกสำเร็จจึงตั้ง `accepted`
 
-- [ ] **Step 5: ตรวจแล้ว commit**
+- [x] **Step 5: ตรวจแล้ว commit**
 
 Run: `npm test; npm run lint; npm run build`
 Expected: ผ่านทั้งหมด
@@ -756,7 +756,7 @@ git commit -m "feat: add random screen with filters, scopes and results"
 - Consumes: `Pool.cut`, `reasonText`, `confirmSafe`, `undoConfirmedSafe`
 - Produces: `CutMenusSheet({ cut, confirmed, customNames, onConfirm, onUndo, onClose })` โดย `onConfirm: (id: string, reasons: CutReason[]) => void` และ `onUndo: (id: string) => void`
 
-- [ ] **Step 1: เพิ่มเทสต์ก่อนเทสต์เลือกสี** พร้อม import `allergy`, `dislike` และ `reason` จาก `testFixtures`
+- [x] **Step 1: เพิ่มเทสต์ก่อนเทสต์เลือกสี** พร้อม import `allergy`, `dislike` และ `reason` จาก `testFixtures`
 
 ```tsx
 // src/App.test.tsx
@@ -813,19 +813,19 @@ describe("สิ่งที่ไม่กิน", () => {
 });
 ```
 
-- [ ] **Step 2: รันให้เห็นว่าไม่ผ่าน**
+- [x] **Step 2: รันให้เห็นว่าไม่ผ่าน**
 
 Run: `npx vitest run src/App.test.tsx`
 Expected: FAIL เพราะยังไม่มีปุ่ม "ดูเมนูที่ถูกตัด"
 
-- [ ] **Step 3: เขียน `CutMenusSheet` และต่อเข้าหน้าสุ่ม**
+- [x] **Step 3: เขียน `CutMenusSheet` และต่อเข้าหน้าสุ่ม**
 
 - ปุ่มในหน้าสุ่มแสดง `ตัดออก n เมนู` หรือ `ยืนยันไว้ n เมนู` เมื่อไม่มีเมนูถูกตัดแต่มีที่ยืนยันไว้ และซ่อนเมื่อไม่มีทั้งสองอย่าง เมนูที่ซ่อนไม่นับ
 - หนึ่งแถวมีชื่อเมนู เหตุผลทุกข้อคั่นด้วย `, ` และปุ่ม "ฉันกินเมนูนี้ได้" ส่ง `reasons` ชุดที่แสดงอยู่ให้ `onConfirm`
 - ปุ่มที่ข้อความซ้ำกันทุกแถวต้องมี `aria-label` ที่มีชื่อเมนูตามเทสต์
 - เพิ่มปุ่ม "ดูเมนูที่ถูกตัด" ในกรณี `exclusions`
 
-- [ ] **Step 4: ตรวจแล้ว commit**
+- [x] **Step 4: ตรวจแล้ว commit**
 
 Run: `npm test; npm run lint; npm run build`
 Expected: ผ่านทั้งหมด 195 ข้อ
@@ -842,13 +842,13 @@ git commit -m "feat: show cut menus and let the user confirm them"
 **Files:**
 - Modify: `docs/thai-menu-randomizer-plan.md`, แผนนี้
 
-- [ ] **Step 1: เปิด `npm run build` แล้ว `npx vite preview` ใน Chrome** ตรวจทีละข้อ
+- [x] **Step 1: เปิด `npm run build` แล้ว `npx vite preview` ใน Chrome** ตรวจทีละข้อ
   - จอ 360 × 640 และ 390 × 844: ไม่มีอะไรล้นด้านข้าง เห็นปุ่มสุ่มโดยไม่ต้องเลื่อน และทุกปุ่มไม่เล็กกว่า 44 × 44 px
   - สีทั้ง 4 แบบ ทั้งธีมสว่างและมืด และสีที่เลือกยังอยู่หลังรีเฟรช
   - แผ่นตัวกรองปิดได้ด้วยปุ่ม พื้นหลัง และ Escape
   - Network ไม่มีคำขอไปเว็บอื่น และ Console ไม่มี error
-- [ ] **Step 2: ติ๊กรายการเฟส 3 ในแผนหลักเฉพาะข้อที่ตรวจแล้วจริง** และเปลี่ยนสถานะของแผนนี้เป็นเสร็จ
-- [ ] **Step 3: commit** ห้าม push ให้ผู้ตรวจ push หลังตรวจผ่าน
+- [x] **Step 2: ติ๊กรายการเฟส 3 ในแผนหลักเฉพาะข้อที่ตรวจแล้วจริง** และเปลี่ยนสถานะของแผนนี้เป็นเสร็จ
+- [x] **Step 3: commit** ห้าม push ให้ผู้ตรวจ push หลังตรวจผ่าน
 
 ```bash
 git add docs
