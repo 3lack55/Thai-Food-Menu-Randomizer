@@ -1,6 +1,6 @@
 import { applyExclusions } from "./exclusions";
-import { isResting, type MealRecord } from "./rest";
-import type { Candidate, Category, Exclusion, MenuItem, Price, Protein, Source, SpiceLevel } from "./types";
+import { isResting, lastEatenAt, type MealRecord } from "./rest";
+import type { AddOn, Candidate, Category, Exclusion, MenuItem, Price, Protein, Rng, Source, SpiceLevel } from "./types";
 
 export type Scope = { kind: "all" } | { kind: "ids"; menuIds: string[] };
 export type Filters = {
@@ -29,6 +29,19 @@ export type Pool = {
   unverifiedCut: number; // จำนวนที่ได้สถานะ unverified
   emptyReason: EmptyReason | null; // ขั้นแรกที่หมด, null รวมกรณีหมดเพราะช่วงพัก
 };
+
+export type PickResult = {
+  menuId: string;
+  protein: Protein | null;
+  spice: SpiceLevel | null;
+  addOn: AddOn | null;
+};
+export type PickOutcome =
+  | { kind: "picked"; result: PickResult; restRelaxed: boolean }
+  | { kind: "empty"; reason: EmptyReason };
+
+const FAVORITE_WEIGHT = 2;
+const ADD_ON_CHANCE = 0.5;
 
 function menusInScope(menus: MenuItem[], scope: Scope): MenuItem[] {
   const visible = menus.filter((menu) => !menu.hidden);
@@ -84,4 +97,49 @@ export function buildPool(input: PickInput, now: number): Pool {
     unverifiedCut: checked.filter((result) => result.status === "unverified").length,
     emptyReason: stages.find(([, remaining]) => remaining.length === 0)?.[0] ?? null,
   };
+}
+
+function randomItem<T>(items: T[], rng: Rng): T {
+  return items[Math.floor(rng() * items.length)]!;
+}
+
+function optionalItem<T>(items: T[], rng: Rng): T | null {
+  return items.length > 0 ? randomItem(items, rng) : null;
+}
+
+function weightedCandidate(candidates: Candidate[], rng: Rng): Candidate {
+  const weightOf = ({ menu }: Candidate) => (menu.favorite ? FAVORITE_WEIGHT : 1);
+  let remaining = rng() * candidates.reduce((total, candidate) => total + weightOf(candidate), 0);
+  for (const candidate of candidates) {
+    remaining -= weightOf(candidate);
+    if (remaining < 0) return candidate;
+  }
+  return candidates.at(-1)!;
+}
+
+function longestUneaten(candidates: Candidate[], history: MealRecord[], now: number): Candidate[] {
+  const eatenAt = ({ menu }: Candidate) => lastEatenAt(menu.id, history, now) ?? -Infinity;
+  const oldest = Math.min(...candidates.map(eatenAt));
+  return candidates.filter((candidate) => eatenAt(candidate) === oldest);
+}
+
+function pickOptions({ menu, proteins, spices, addOns }: Candidate, rng: Rng): PickResult {
+  return {
+    menuId: menu.id,
+    protein: optionalItem(proteins, rng),
+    spice: optionalItem(spices, rng),
+    addOn: addOns.length > 0 && rng() < ADD_ON_CHANCE ? randomItem(addOns, rng) : null,
+  };
+}
+
+export function pick(input: PickInput, rng: Rng, now: number): PickOutcome {
+  const pool = buildPool(input, now);
+  if (pool.emptyReason) return { kind: "empty", reason: pool.emptyReason };
+
+  // ทุกเมนูที่เหลือพักอยู่ จึงผ่อนเฉพาะช่วงพัก
+  const restRelaxed = pool.available.length === 0;
+  const chosen = restRelaxed
+    ? randomItem(longestUneaten(pool.fresh, input.history, now), rng)
+    : weightedCandidate(pool.available, rng);
+  return { kind: "picked", result: pickOptions(chosen, rng), restRelaxed };
 }

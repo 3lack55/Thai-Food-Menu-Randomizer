@@ -528,7 +528,7 @@ export type PickOutcome =
 export function pick(input: PickInput, rng: Rng, now: number): PickOutcome;
 ```
 
-- [ ] **Step 1: เขียนเทสต์ที่ยังไม่ผ่าน**
+- [x] **Step 1: เขียนเทสต์ที่ยังไม่ผ่าน**
 
 ```ts
 // src/domain/pick.test.ts
@@ -660,13 +660,13 @@ describe("เมื่อไม่มีเมนูเหลือ", () => {
 });
 ```
 
-- [ ] **Step 2: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/domain/pick.test.ts` ต้อง FAIL เพราะไม่มี `pick`
+- [x] **Step 2: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/domain/pick.test.ts` ต้อง FAIL เพราะไม่มี `pick`
 
-- [ ] **Step 3: เขียน `pick`** ถ้า `emptyReason` ไม่เป็น null คืน `empty` ถ้า `available` ว่าง ให้สุ่มเท่า ๆ กันจากเมนูใน `fresh` ที่ `lastEatenAt` เก่าที่สุด นอกนั้นสุ่มตามน้ำหนักจาก `available` (โปรด 2, อื่น 1) แล้วสุ่มตัวเลือกจาก `Candidate` ไม่ใช่จาก `menu`
+- [x] **Step 3: เขียน `pick`** ถ้า `emptyReason` ไม่เป็น null คืน `empty` ถ้า `available` ว่าง ให้สุ่มเท่า ๆ กันจากเมนูใน `fresh` ที่ `lastEatenAt` เก่าที่สุด นอกนั้นสุ่มตามน้ำหนักจาก `available` (โปรด 2, อื่น 1) แล้วสุ่มตัวเลือกจาก `Candidate` ไม่ใช่จาก `menu`
 
-- [ ] **Step 4: รันให้ผ่าน** คำสั่งเดิมต้อง PASS
+- [x] **Step 4: รันให้ผ่าน** คำสั่งเดิมต้อง PASS
 
-- [ ] **Step 5: Commit** `feat: add weighted menu pick`
+- [x] **Step 5: Commit** `feat: add weighted menu pick`
 
 ---
 
