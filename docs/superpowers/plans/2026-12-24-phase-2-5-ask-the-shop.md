@@ -556,7 +556,7 @@ describe("ยืนยันว่ากินได้", () => {
 - Consumes: `Hazard`, `Warning`
 - Produces: `CustomNames = Record<string, string>` (id เป็นชื่อ), `hazardLabel(hazard: Hazard, customNames?: CustomNames): string`, `warningTexts(warnings: Warning[], customNames?: CustomNames): string[]`
 
-- [ ] **Step 1: เขียนเทสต์ที่ยังไม่ผ่าน**
+- [x] **Step 1: เขียนเทสต์ที่ยังไม่ผ่าน**
 
 ```diff
 // src/domain/label.test.ts
@@ -594,13 +594,13 @@ describe("ยืนยันว่ากินได้", () => {
 +});
 ```
 
-- [ ] **Step 2: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/domain/label.test.ts` ต้อง FAIL เพราะไม่มี `hazardLabel`
+- [x] **Step 2: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/domain/label.test.ts` ต้อง FAIL เพราะไม่มี `hazardLabel`
 
-- [ ] **Step 3: เขียนสองฟังก์ชัน** ใช้ `INGREDIENT_LABELS` และ `PROTEIN_LABELS` ที่มีอยู่ ข้อความที่ซ้ำแสดงครั้งเดียว
+- [x] **Step 3: เขียนสองฟังก์ชัน** ใช้ `INGREDIENT_LABELS` และ `PROTEIN_LABELS` ที่มีอยู่ ข้อความที่ซ้ำแสดงครั้งเดียว
 
-- [ ] **Step 4: รันให้ผ่าน** คำสั่งเดิมต้อง PASS
+- [x] **Step 4: รันให้ผ่าน** คำสั่งเดิมต้อง PASS
 
-- [ ] **Step 5: Commit** `feat: explain cut menus and warnings in Thai`
+- [x] **Step 5: Commit** `feat: explain cut menus and warnings in Thai`
 
 ---
 

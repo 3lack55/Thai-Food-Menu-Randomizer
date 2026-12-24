@@ -1,7 +1,8 @@
 // src/domain/label.test.ts
 import { expect, test } from "vitest";
 import {
-  buildLabel, CATEGORY_LABELS, INGREDIENT_LABELS, PRICE_LABELS, PROTEIN_LABELS, SOURCE_LABELS, SPICE_LABELS,
+  buildLabel, CATEGORY_LABELS, hazardLabel, INGREDIENT_LABELS, PRICE_LABELS, PROTEIN_LABELS, SOURCE_LABELS, SPICE_LABELS,
+  warningTexts,
 } from "./label";
 import type { PickResult } from "./pick";
 import { makeMenu } from "./testFixtures";
@@ -49,4 +50,23 @@ test("ยังไม่ระบุ แสดงแค่ชื่อ", () => {
 });
 test("สุ่มได้ none จากหลายตัวเลือก", () => {
   expect(buildLabel(kaprao, result({ protein: "none", spice: 1 }))).toBe("ข้าวผัดกะเพรา · ไม่ใส่เนื้อ · เผ็ดน้อย");
+});
+
+test("เหตุผลที่ตัดเป็นภาษาไทย", () => {
+  const names = { c1: "ผักชี" };
+  expect(hazardLabel("shrimp_paste")).toBe("กะปิ");
+  expect(hazardLabel("protein:crispy_pork")).toBe("หมูกรอบ");
+  expect(hazardLabel("custom:c1", names)).toBe("ผักชี");
+  expect(hazardLabel("custom:deleted", names)).toBe("สิ่งที่คุณเพิ่มเอง");
+  expect(hazardLabel("unverified:peanut")).toBe("อาจมีถั่วลิสง (ยังไม่ระบุส่วนผสม)");
+  expect(hazardLabel("unverified:custom:c1", names)).toBe("อาจมีผักชี (ยังไม่ระบุส่วนผสม)");
+});
+test("คำเตือนในผลลัพธ์ รวมคำที่ซ้ำ", () => {
+  expect(warningTexts([])).toEqual([]);
+  expect(
+    warningTexts([
+      { kind: "ask", hazard: "peanut" }, { kind: "ask", hazard: "shrimp" },
+      { kind: "confirmed", hazard: "fish" }, { kind: "confirmed", hazard: "protein:fish" }, { kind: "confirmed", hazard: "custom:c1" },
+    ], { c1: "ผักชี" }),
+  ).toEqual(["ถามร้านก่อนสั่ง: มีถั่วลิสงหรือกุ้งไหม ขอไม่ใส่ได้หรือเปล่า", "คุณยืนยันว่ากินได้: ปลา, ผักชี"]);
 });

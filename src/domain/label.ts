@@ -1,5 +1,5 @@
 import type { PickResult } from "./pick";
-import type { Category, Ingredient, MenuItem, Price, Protein, Source, SpiceLevel } from "./types";
+import type { Category, Hazard, Ingredient, MenuItem, Price, Protein, Source, SpiceLevel, Warning } from "./types";
 
 export const PROTEIN_LABELS: Record<Protein, string> = {
   pork: "หมู",
@@ -41,4 +41,33 @@ export function buildLabel(menu: MenuItem, result: PickResult): string {
   if (result.spice !== null && menu.spiceOptions.length > 1) parts.push(SPICE_LABELS[result.spice]);
   if (result.addOn) parts.push(result.addOn.name);
   return parts.join(" · ");
+}
+
+export type CustomNames = Record<string, string>; // id ของ CustomIngredient เป็นชื่อ
+
+export function hazardLabel(hazard: Hazard, customNames: CustomNames = {}): string {
+  const [kind, ...rest] = hazard.split(":");
+  const value = rest.join(":");
+  switch (kind) {
+    case "custom":
+      return customNames[value] ?? "สิ่งที่คุณเพิ่มเอง";
+    case "protein":
+      return PROTEIN_LABELS[value as Protein];
+    case "unverified":
+      return `อาจมี${hazardLabel(value as Hazard, customNames)} (ยังไม่ระบุส่วนผสม)`;
+    default:
+      return INGREDIENT_LABELS[hazard as Ingredient];
+  }
+}
+
+export function warningTexts(warnings: Warning[], customNames: CustomNames = {}): string[] {
+  const labels = (kind: Warning["kind"]) => [
+    ...new Set(warnings.filter((warning) => warning.kind === kind).map(({ hazard }) => hazardLabel(hazard, customNames))),
+  ];
+  const ask = labels("ask");
+  const confirmed = labels("confirmed");
+  const texts: string[] = [];
+  if (ask.length > 0) texts.push(`ถามร้านก่อนสั่ง: มี${ask.join("หรือ")}ไหม ขอไม่ใส่ได้หรือเปล่า`);
+  if (confirmed.length > 0) texts.push(`คุณยืนยันว่ากินได้: ${confirmed.join(", ")}`);
+  return texts;
 }
