@@ -342,19 +342,19 @@ BackupSection: { db: AppDatabase; now: () => number; onRestored: () => void }
 SettingsScreen: เพิ่ม now: () => number; onRestored: () => void
 ```
 
-- [ ] **Step 1: ย้ายเทสต์เข้า `src/` แล้วรันให้เห็นว่าไม่ผ่าน**
+- [x] **Step 1: ย้ายเทสต์เข้า `src/` แล้วรันให้เห็นว่าไม่ผ่าน**
 
 Run: `npx vitest run src/features/settings/backup.test.tsx`
 Expected: FAIL เพราะยังไม่มีปุ่มบันทึกไฟล์สำรอง
 
-- [ ] **Step 2: เขียน `BackupSection`**
+- [x] **Step 2: เขียน `BackupSection`**
 
 - ชื่อไฟล์เป็นวันที่ของเครื่อง `thai-menu-backup-YYYY-MM-DD.json`
 - ล้างค่าของช่องเลือกไฟล์ทุกครั้ง เพื่อให้เลือกไฟล์เดิมซ้ำได้
 - อย่าลบ URL ของ Blob ทันทีหลัง `click()` ให้หน่วง 60 วินาที
 - กู้คืนสำเร็จแล้ว `App` เริ่ม session ใหม่
 
-- [ ] **Step 3: ตรวจแล้ว commit**
+- [x] **Step 3: ตรวจแล้ว commit**
 
 Run: `npm test; npm run lint; npm run build`
 Expected: ผ่านทั้งหมด 279 ข้อ และ `phase-4-files/` ไม่เหลือไฟล์

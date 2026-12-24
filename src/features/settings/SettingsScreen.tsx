@@ -5,13 +5,20 @@ import type { AppDatabase } from "../../data/db";
 import { saveSettings, type Snapshot } from "../../data/snapshot";
 import { MAX_REST_DAYS, THEMES, type Theme } from "../../domain/types";
 import { ExclusionsSheet } from "../exclusions/ExclusionsSheet";
+import { BackupSection } from "./BackupSection";
 import { HistorySheet } from "./HistorySheet";
 
 const THEME_LABELS: Record<Theme, string> = { pandan: "ใบเตย", taro: "เผือก", pink: "นมเย็น", tea: "ชาไทย" };
 
-type Props = { db: AppDatabase; snapshot: Snapshot; onMealDeleted: (mealId: string) => void };
+type Props = {
+  db: AppDatabase;
+  snapshot: Snapshot;
+  onMealDeleted: (mealId: string) => void;
+  now: () => number;
+  onRestored: () => void;
+};
 
-export function SettingsScreen({ db, snapshot, onMealDeleted }: Props) {
+export function SettingsScreen({ db, snapshot, onMealDeleted, now, onRestored }: Props) {
   const [sheet, setSheet] = useState<"exclusions" | "history" | null>(null);
   const save = useSave();
   const { history, settings } = snapshot;
@@ -63,6 +70,7 @@ export function SettingsScreen({ db, snapshot, onMealDeleted }: Props) {
           </label>
         ))}
       </fieldset>
+      <BackupSection db={db} now={now} onRestored={onRestored} />
 
       {sheet === "exclusions" && <ExclusionsSheet db={db} snapshot={snapshot} onClose={() => setSheet(null)} />}
       {sheet === "history" && (

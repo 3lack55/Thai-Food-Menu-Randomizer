@@ -73,6 +73,8 @@ export function App({ db, rng = Math.random, now = Date.now }: { db: AppDatabase
                 db={db}
                 snapshot={snapshot}
                 onMealDeleted={(mealId) => setSession((current) => forgetMeal(current, mealId))}
+                now={now}
+                onRestored={() => setSession(newSession())}
               />
             )}
           </main>
