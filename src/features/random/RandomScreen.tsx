@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Cup } from "../../components/Cup";
 import { FoodArt } from "../../components/FoodArt";
 import { CaretIcon } from "../../components/icons";
+import { useSave } from "../../components/save";
 import type { AppDatabase } from "../../data/db";
 import { confirmSafe, undoConfirmedSafe } from "../../data/menus";
 import { recordMeal, saveSettings, type Snapshot } from "../../data/snapshot";
@@ -15,6 +16,7 @@ import { ResultView } from "./ResultView";
 import { ScopeSheet } from "./ScopeSheet";
 import { activeSession, currentMenu, poolOf, restart, setFilters, setScope, spinSession, type Session } from "./session";
 import { toggled } from "../../domain/toggled";
+import { ExclusionsSheet } from "../exclusions/ExclusionsSheet";
 
 export type RandomScreenProps = {
   db: AppDatabase;
@@ -32,8 +34,9 @@ const EMPTY_TEXTS = {
 };
 
 export function RandomScreen({ db, snapshot, session: stored, onSession, rng, now }: RandomScreenProps) {
-  const [sheet, setSheet] = useState<"scope" | "picker" | "cut" | null>(null);
+  const [sheet, setSheet] = useState<"scope" | "picker" | "cut" | "exclusions" | null>(null);
   const scopeButton = useRef<HTMLButtonElement>(null);
+  const save = useSave();
   const session = activeSession(stored, snapshot);
   const pool = poolOf(session, snapshot, now());
   const menu = currentMenu(session, snapshot);
@@ -41,10 +44,11 @@ export function RandomScreen({ db, snapshot, session: stored, onSession, rng, no
   const spinAgain = () => onSession((current) => spinSession(current, snapshot, rng, now()));
 
   if (menu && result) {
-    const accept = async () => {
-      const mealId = await recordMeal(db, { menuId: menu.id, eatenAt: now(), label: buildLabel(menu, result) });
-      onSession((current) => ({ ...current, mealId }));
-    };
+    const accept = () =>
+      save(async () => {
+        const mealId = await recordMeal(db, { menuId: menu.id, eatenAt: now(), label: buildLabel(menu, result) });
+        onSession((current) => ({ ...current, mealId }));
+      });
     return (
       <ResultView
         // ผลใหม่เริ่ม state ของหน้าผลใหม่ และย้ายโฟกัสอีกครั้ง
@@ -82,6 +86,11 @@ export function RandomScreen({ db, snapshot, session: stored, onSession, rng, no
         ? `ยืนยันไว้ ${confirmed.length} เมนู`
         : null;
   const changeFilters = (next: Filters) => onSession((current) => setFilters(current, next));
+  // ปุ่มที่เปิดแผ่นอาจหายไปแล้ว คืนโฟกัสให้ปุ่มขอบเขตแทน
+  const closeToScope = () => {
+    setSheet(null);
+    scopeButton.current?.focus();
+  };
 
   return (
     <div className="home">
@@ -155,10 +164,20 @@ export function RandomScreen({ db, snapshot, session: stored, onSession, rng, no
             ดูเมนูที่ถูกตัด
           </button>
         )}
-        {((empty === "scope" && scope.kind !== "picked") || empty === "exclusions") && (
-          <button type="button" className={empty === "scope" ? "primary" : "secondary"} onClick={() => setSheet("scope")}>
+        {empty === "scope" && scope.kind !== "picked" && (
+          <button type="button" className="primary" onClick={() => setSheet("scope")}>
             เปลี่ยนขอบเขต
           </button>
+        )}
+        {empty === "exclusions" && (
+          <div className="row">
+            <button type="button" className="secondary" onClick={() => setSheet("scope")}>
+              เปลี่ยนขอบเขต
+            </button>
+            <button type="button" className="secondary" onClick={() => setSheet("exclusions")}>
+              แก้สิ่งที่ไม่กิน
+            </button>
+          </div>
         )}
         {empty === "filters" && (
           <button type="button" className="primary" onClick={() => changeFilters(NO_FILTERS)}>
@@ -182,12 +201,8 @@ export function RandomScreen({ db, snapshot, session: stored, onSession, rng, no
           cut={pool.cut}
           confirmed={confirmed}
           customNames={snapshot.customNames}
-          onConfirm={(id, reasons) => {
-            confirmSafe(db, id, reasons).catch((error: unknown) => console.error(error));
-          }}
-          onUndo={(id) => {
-            undoConfirmedSafe(db, id).catch((error: unknown) => console.error(error));
-          }}
+          onConfirm={(id, reasons) => void save(() => confirmSafe(db, id, reasons))}
+          onUndo={(id) => void save(() => undoConfirmedSafe(db, id))}
           onClose={() => setSheet(null)}
         />
       )}
@@ -195,16 +210,11 @@ export function RandomScreen({ db, snapshot, session: stored, onSession, rng, no
         <MenuPickerSheet
           menus={menus}
           pickedIds={settings.pickedMenuIds}
-          onChange={(pickedMenuIds) => {
-            saveSettings(db, { pickedMenuIds }).catch((error: unknown) => console.error(error));
-          }}
-          onClose={() => {
-            setSheet(null);
-            // ปุ่มที่เปิดแผ่นนี้หายไปแล้ว คืนโฟกัสให้ปุ่มขอบเขตแทน
-            scopeButton.current?.focus();
-          }}
+          onChange={(pickedMenuIds) => void save(() => saveSettings(db, { pickedMenuIds }))}
+          onClose={closeToScope}
         />
       )}
+      {sheet === "exclusions" && <ExclusionsSheet db={db} snapshot={snapshot} onClose={closeToScope} />}
     </div>
   );
 }

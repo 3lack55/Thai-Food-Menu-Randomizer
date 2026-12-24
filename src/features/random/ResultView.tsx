@@ -15,7 +15,7 @@ type Props = {
   menu: MenuItem;
   result: PickResult;
   hasOthers: boolean;
-  onAccept: () => Promise<void>;
+  onAccept: () => Promise<unknown>;
   onReroll: () => void;
   onRestart: () => void;
 };
@@ -24,7 +24,6 @@ export function ResultView({ session, snapshot, menu, result, hasOthers, onAccep
   const { customNames, settings } = snapshot;
   const title = useRef<HTMLHeadingElement>(null);
   const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
 
   // ปุ่มที่กดเมื่อครู่หายไปแล้ว ย้ายโฟกัสมาที่ชื่อเมนูให้โปรแกรมอ่านหน้าจออ่านผล
   useEffect(() => {
@@ -33,13 +32,7 @@ export function ResultView({ session, snapshot, menu, result, hasOthers, onAccep
 
   const accept = async () => {
     setSaving(true);
-    setFailed(false);
-    try {
-      await onAccept();
-    } catch (error) {
-      console.error(error);
-      setFailed(true);
-    }
+    await onAccept();
     setSaving(false);
   };
 
@@ -90,11 +83,6 @@ export function ResultView({ session, snapshot, menu, result, hasOthers, onAccep
           </p>
         ) : (
           rerollable && !hasOthers && <p className="note">ไม่มีเมนูอื่นที่ตรงเงื่อนไขแล้ว</p>
-        )}
-        {failed && (
-          <p className="warning" role="alert">
-            บันทึกไม่สำเร็จ ลองกดอีกครั้ง
-          </p>
         )}
         <div className="actions">
           {!accepted && (

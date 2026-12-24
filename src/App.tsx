@@ -1,11 +1,13 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useState } from "react";
 import { RandomIcon, SettingsIcon } from "./components/icons";
+import { SaveNotice, SaveProvider } from "./components/save";
 import type { AppDatabase } from "./data/db";
 import { loadSnapshot } from "./data/snapshot";
 import type { Rng } from "./domain/types";
+import { WelcomeScreen } from "./features/exclusions/WelcomeScreen";
 import { RandomScreen } from "./features/random/RandomScreen";
-import { newSession } from "./features/random/session";
+import { forgetMeal, newSession } from "./features/random/session";
 import { SettingsScreen } from "./features/settings/SettingsScreen";
 
 const TABS = [
@@ -34,22 +36,34 @@ export function App({ db, rng = Math.random, now = Date.now }: { db: AppDatabase
 
   if (!snapshot) return <Message text="กำลังเตรียมเมนู" />;
   return (
-    <div className="app">
-      <main>
-        {tab === "random" ? (
-          <RandomScreen db={db} snapshot={snapshot} session={session} onSession={setSession} rng={rng} now={now} />
-        ) : (
-          <SettingsScreen db={db} theme={snapshot.settings.theme} />
-        )}
-      </main>
-      <nav className="tabs" aria-label="เมนูหลัก">
-        {TABS.map(({ id, label, Icon }) => (
-          <button key={id} type="button" aria-current={tab === id ? "page" : undefined} onClick={() => setTab(id)}>
-            <Icon />
-            {label}
-          </button>
-        ))}
-      </nav>
-    </div>
+    <SaveProvider>
+      {snapshot.settings.onboarded ? (
+        <div className="app">
+          {/* แต่ละแท็บเริ่มที่ด้านบน ไม่รับตำแหน่งเลื่อนของแท็บก่อน */}
+          <main key={tab}>
+            {tab === "random" ? (
+              <RandomScreen db={db} snapshot={snapshot} session={session} onSession={setSession} rng={rng} now={now} />
+            ) : (
+              <SettingsScreen
+                db={db}
+                snapshot={snapshot}
+                onMealDeleted={(mealId) => setSession((current) => forgetMeal(current, mealId))}
+              />
+            )}
+          </main>
+          <SaveNotice />
+          <nav className="tabs" aria-label="เมนูหลัก">
+            {TABS.map(({ id, label, Icon }) => (
+              <button key={id} type="button" aria-current={tab === id ? "page" : undefined} onClick={() => setTab(id)}>
+                <Icon />
+                {label}
+              </button>
+            ))}
+          </nav>
+        </div>
+      ) : (
+        <WelcomeScreen db={db} snapshot={snapshot} />
+      )}
+    </SaveProvider>
   );
 }

@@ -72,7 +72,6 @@ legend { padding: 12px 0 4px; font-weight: 700; color: var(--sub); }
 .menu-list p { font-size: 14px; color: var(--sub); }
 .menu-list button { flex-shrink: 0; font-size: 15px; }
 
-.settings { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
 .themes label { display: flex; align-items: center; gap: 12px; min-height: 56px; font-size: 17px; }
 .swatch { width: 40px; height: 40px; border-radius: 14px; background: linear-gradient(135deg, var(--tint) 50%, var(--main) 50%); border: 1px solid var(--line); }
 

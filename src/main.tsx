@@ -13,6 +13,7 @@ import "@fontsource/anuphan/thai-600.css";
 import "@fontsource/anuphan/thai-700.css";
 import "./styles/themes.css";
 import "./styles/app.css";
+import "./styles/manage.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("#root not found");

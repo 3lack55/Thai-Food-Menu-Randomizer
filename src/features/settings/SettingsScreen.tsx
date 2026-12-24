@@ -1,13 +1,52 @@
-import { saveSettings } from "../../data/snapshot";
+import { useState } from "react";
+import { CaretIcon } from "../../components/icons";
+import { useSave } from "../../components/save";
 import type { AppDatabase } from "../../data/db";
-import { THEMES, type Theme } from "../../domain/types";
+import { saveSettings, type Snapshot } from "../../data/snapshot";
+import { MAX_REST_DAYS, THEMES, type Theme } from "../../domain/types";
+import { ExclusionsSheet } from "../exclusions/ExclusionsSheet";
+import { HistorySheet } from "./HistorySheet";
 
 const THEME_LABELS: Record<Theme, string> = { pandan: "ใบเตย", taro: "เผือก", pink: "นมเย็น", tea: "ชาไทย" };
 
-export function SettingsScreen({ db, theme }: { db: AppDatabase; theme: Theme }) {
+type Props = { db: AppDatabase; snapshot: Snapshot; onMealDeleted: (mealId: string) => void };
+
+export function SettingsScreen({ db, snapshot, onMealDeleted }: Props) {
+  const [sheet, setSheet] = useState<"exclusions" | "history" | null>(null);
+  const save = useSave();
+  const { history, settings } = snapshot;
+
   return (
-    <div className="settings">
+    <div className="page">
       <h1>ตั้งค่า</h1>
+      <div>
+        <button type="button" className="setting-row" onClick={() => setSheet("exclusions")}>
+          <span>ไม่กินสิ่งนี้</span>
+          <span className="muted">{settings.exclusions.length} อย่าง</span>
+          <CaretIcon />
+        </button>
+        <label className="setting-row">
+          <span>พักเมนูที่เพิ่งกิน</span>
+          <select
+            value={settings.restDays}
+            onChange={(event) => {
+              const restDays = Number(event.target.value);
+              void save(() => saveSettings(db, { restDays }));
+            }}
+          >
+            {Array.from({ length: MAX_REST_DAYS + 1 }, (_, days) => (
+              <option key={days} value={days}>
+                {days === 0 ? "ไม่พัก" : `${days} วัน`}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="button" className="setting-row" onClick={() => setSheet("history")}>
+          <span>ประวัติ</span>
+          <span className="muted">{history.length} มื้อ</span>
+          <CaretIcon />
+        </button>
+      </div>
       <fieldset className="themes">
         <legend>สีของแอป</legend>
         {THEMES.map((value) => (
@@ -16,16 +55,19 @@ export function SettingsScreen({ db, theme }: { db: AppDatabase; theme: Theme })
             <input
               type="radio"
               name="theme"
-              checked={theme === value}
-              onChange={() => {
-                saveSettings(db, { theme: value }).catch((error: unknown) => console.error(error));
-              }}
+              checked={settings.theme === value}
+              onChange={() => void save(() => saveSettings(db, { theme: value }))}
             />
             <span className="swatch" />
             {THEME_LABELS[value]}
           </label>
         ))}
       </fieldset>
+
+      {sheet === "exclusions" && <ExclusionsSheet db={db} snapshot={snapshot} onClose={() => setSheet(null)} />}
+      {sheet === "history" && (
+        <HistorySheet db={db} history={history} onDeleted={onMealDeleted} onClose={() => setSheet(null)} />
+      )}
     </div>
   );
 }

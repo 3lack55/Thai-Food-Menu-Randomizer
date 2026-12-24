@@ -1,44 +1,21 @@
 // src/App.test.tsx
-import "fake-indexeddb/auto";
-import { render, screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { StrictMode } from "react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { App } from "./App";
 import riceEgg from "./assets/rice-egg.svg";
-import { AppDatabase, DEFAULT_SETTINGS } from "./data/db";
+import type { AppDatabase } from "./data/db";
 import { allergy, dislike, makeMenu, reason } from "./domain/testFixtures";
-import type { Collection, CustomIngredient, HistoryEntry, MenuItem, Settings } from "./domain/types";
+import { button, named, noButton, NOW, openApp, title, type Data } from "./test/openApp";
 
-const NOW = new Date(2026, 0, 15, 12).getTime();
-type Data = {
-  menus?: MenuItem[]; settings?: Partial<Settings>; collections?: Collection[];
-  history?: HistoryEntry[]; customIngredients?: CustomIngredient[];
-};
 let db: AppDatabase;
-
-async function open({ menus = [], settings = {}, collections = [], history = [], customIngredients = [] }: Data) {
-  db = new AppDatabase(`app-${crypto.randomUUID()}`);
-  await db.menus.bulkAdd(menus);
-  await db.collections.bulkAdd(collections);
-  await db.history.bulkAdd(history);
-  await db.customIngredients.bulkAdd(customIngredients);
-  await db.settings.add({ ...DEFAULT_SETTINGS, ...settings, key: "settings" });
-  // rng เป็น 0 เสมอ: ได้เมนูแรกที่เหลือ ตัวเลือกแรก และของเพิ่มอย่างแรก
-  render(<StrictMode><App db={db} rng={() => 0} now={() => NOW} /></StrictMode>);
-  await screen.findByRole("heading", { name: "วันนี้กินอะไรดี" });
-  return userEvent.setup();
+async function open(data: Data) {
+  const app = await openApp(data);
+  db = app.db;
+  return app.user;
 }
 afterEach(async () => {
   vi.restoreAllMocks();
   await db.delete();
 });
-
-const button = (name: string | RegExp) => screen.getByRole("button", { name });
-const named = (...names: string[]) => names.map((name) => makeMenu({ id: `id-${name}`, name }));
-
-const noButton = (name: string | RegExp) => expect(screen.queryByRole("button", { name })).toBeNull();
-const title = () => screen.getByRole("heading", { level: 1 }).textContent;
 
 describe("สุ่มและขอใหม่", () => {
   test("แตะเดียวได้ผลพร้อมรายละเอียด ทั้งจากปุ่มและจากกระบอก", async () => {
