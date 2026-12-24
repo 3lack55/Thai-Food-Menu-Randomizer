@@ -331,7 +331,7 @@ describe("applyExclusions", () => {
 - Consumes: `HistoryEntry`
 - Produces: `MealRecord = Pick<HistoryEntry, "menuId" | "eatenAt">`, `lastEatenAt(menuId: string, history: MealRecord[], now: number): number | null`, `isResting(menuId: string, history: MealRecord[], restDays: number, now: number): boolean`
 
-- [ ] **Step 1: เขียนเทสต์ที่ยังไม่ผ่าน** (21 ธันวาคม 2026 เป็นวันจันทร์)
+- [x] **Step 1: เขียนเทสต์ที่ยังไม่ผ่าน** (21 ธันวาคม 2026 เป็นวันจันทร์)
 
 ```ts
 // src/domain/rest.test.ts
@@ -366,13 +366,13 @@ test("ข้ามประวัติที่เป็นวันในอ�
 });
 ```
 
-- [ ] **Step 2: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/domain/rest.test.ts` ต้อง FAIL เพราะไม่พบ `./rest`
+- [x] **Step 2: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/domain/rest.test.ts` ต้อง FAIL เพราะไม่พบ `./rest`
 
-- [ ] **Step 3: เขียน `rest.ts`** หาจำนวนวันด้วยการแปลงปี เดือน วันตามเวลาเครื่องเป็น `Date.UTC` แล้วลบกัน ห้ามหารเวลาจริงด้วย 24 ชั่วโมง เมนูพักอยู่เมื่อ `restDays > 0` และผลต่างไม่เกิน `restDays`
+- [x] **Step 3: เขียน `rest.ts`** หาจำนวนวันด้วยการแปลงปี เดือน วันตามเวลาเครื่องเป็น `Date.UTC` แล้วลบกัน ห้ามหารเวลาจริงด้วย 24 ชั่วโมง เมนูพักอยู่เมื่อ `restDays > 0` และผลต่างไม่เกิน `restDays`
 
-- [ ] **Step 4: รันให้ผ่าน** คำสั่งเดิมต้อง PASS
+- [x] **Step 4: รันให้ผ่าน** คำสั่งเดิมต้อง PASS
 
-- [ ] **Step 5: Commit** `feat: add calendar-day rest rule`
+- [x] **Step 5: Commit** `feat: add calendar-day rest rule`
 
 ---
 
