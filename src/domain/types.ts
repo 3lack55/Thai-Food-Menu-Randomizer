@@ -19,7 +19,7 @@ export type MenuItem = {
   contains: Ingredient[]; // มีแน่และเอาออกไม่ได้ ไม่รวมเนื้อที่เลือกได้
   mayContain: Ingredient[]; // บางร้านใส่ หรือขอไม่ใส่ได้
   customContains: string[]; // id ของ CustomIngredient ที่ผู้ใช้ติดแท็กเอง
-  confirmedSafe: Hazard[]; // สิ่งที่ผู้ใช้ยืนยันว่ากินได้ในเมนูนี้
+  confirmedSafe: CutReason[]; // สิ่งที่ผู้ใช้ยืนยันว่ากินได้ในเมนูนี้
   ingredientsKnown: boolean; // false = ผู้ใช้ยังไม่ยืนยันว่าระบุส่วนผสมครบ
   price: 1 | 2 | 3 | null; // ถูก, กลาง, แพง, null = ยังไม่ระบุ
   sources: ("cook" | "buy")[]; // [] = ยังไม่ระบุ
@@ -41,7 +41,7 @@ export type Exclusion = {
   target:
     | { kind: "builtin"; ingredient: Ingredient }
     | { kind: "custom"; customId: string };
-  level: "allergy" | "dislike";
+  level: ExclusionLevel;
   allowedSeasonings: Seasoning[]; // เครื่องปรุงที่ผู้ใช้ยืนยันว่ากินได้ ใช้เฉพาะ allergy
   onMayContain: MayContainPolicy; // ใช้เฉพาะ allergy ส่วน dislike เป็น ask เสมอ
 };
@@ -64,14 +64,17 @@ export type Price = 1 | 2 | 3;
 export type Source = "cook" | "buy";
 export type AddOn = MenuItem["addOns"][number];
 export type Rng = () => number;
+export type ExclusionLevel = "allergy" | "dislike";
 export type MayContainPolicy = "cut" | "ask";
 
-// เหตุผลที่เมนูถูกตัด แยกชนิดไว้เพื่อให้การยืนยันมีผลเฉพาะเรื่องที่ผู้ใช้เห็นตอนกด
+// สิ่งที่เป็นปัญหาในเมนู แยกชนิดไว้เพื่อให้การยืนยันมีผลเฉพาะเรื่องที่ผู้ใช้เห็นตอนกด
 export type Hazard =
   | Ingredient
   | `custom:${string}`
   | `protein:${Protein}` // เนื้อทุกตัวเลือกของเมนูเป็นสิ่งที่ไม่กิน
   | `unverified:${string}`; // ยังไม่ระบุส่วนผสม และผู้ใช้แพ้สิ่งนี้
+// เหตุผลที่เมนูถูกตัด certain = มีแน่, ไม่ใช่แค่บางร้านใส่
+export type CutReason = { hazard: Hazard; level: ExclusionLevel; certain: boolean };
 export type Warning = { kind: "ask" | "confirmed"; hazard: Hazard };
 
 // เมนูพร้อมตัวเลือกที่เหลือหลังตัด ส่วน menu เก็บข้อมูลเดิมไว้ครบ
@@ -84,4 +87,4 @@ export type Candidate = {
 };
 export type ExclusionResult =
   | { status: "ok"; candidate: Candidate }
-  | { status: "cut"; hazards: Hazard[] };
+  | { status: "cut"; reasons: CutReason[] };

@@ -1,7 +1,7 @@
 // src/domain/pool.test.ts
 import { describe, expect, test } from "vitest";
 import { buildPool, NO_FILTERS, type Filters, type PickInput } from "./pick";
-import { allergy, dislike, makeInput, makeMenu } from "./testFixtures";
+import { allergy, dislike, makeInput, makeMenu, reason } from "./testFixtures";
 import type { Candidate } from "./types";
 
 const NOW = new Date(2026, 11, 24, 12).getTime();
@@ -73,7 +73,7 @@ describe("จำนวนและสาเหตุที่หมด", () => {
       exclusions: [allergy("pork")], filters: only({ prices: [3] }),
     });
     expect(result.cut).toEqual([
-      { menu: unknown, hazards: ["unverified:pork"] }, { menu: broth, hazards: ["pork"] },
+      { menu: unknown, reasons: [reason("unverified:pork")] }, { menu: broth, reasons: [reason("pork", { certain: false })] },
     ]);
   });
   test.each<[string, Partial<PickInput>]>([

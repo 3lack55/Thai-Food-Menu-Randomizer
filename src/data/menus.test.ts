@@ -1,7 +1,7 @@
 // src/data/menus.test.ts
 import "fake-indexeddb/auto";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { makeMenu } from "../domain/testFixtures";
+import { makeMenu, reason } from "../domain/testFixtures";
 import { AppDatabase } from "./db";
 import { confirmSafe, saveMenuEdits } from "./menus";
 
@@ -55,10 +55,15 @@ test("ไม่พบเมนู แจ้ง error และไม่สร้
 });
 
 test("ยืนยันว่ากินได้ สะสมไม่ซ้ำ ไม่นับว่าแก้ และยกเลิกได้", async () => {
-  await confirmSafe(db, "seed-a", ["peanut", "egg"]);
-  await confirmSafe(db, "seed-a", ["peanut", "protein:pork"]);
-  expect(await db.menus.get("seed-a")).toEqual({ ...menu, confirmedSafe: ["peanut", "egg", "protein:pork"] });
+  const asDislike = reason("peanut", { level: "dislike" });
+  await confirmSafe(db, "seed-a", [asDislike, reason("egg")]);
+  await confirmSafe(db, "seed-a", [asDislike, reason("egg", { certain: false }), reason("protein:pork")]);
+  expect((await db.menus.get("seed-a"))?.confirmedSafe).toEqual([asDislike, reason("egg"), reason("protein:pork")]);
+  await confirmSafe(db, "seed-a", [reason("peanut")]);
+  expect(await db.menus.get("seed-a")).toEqual({
+    ...menu, confirmedSafe: [asDislike, reason("egg"), reason("protein:pork"), reason("peanut")],
+  });
   await saveMenuEdits(db, "seed-a", { confirmedSafe: [] });
   expect(await db.menus.get("seed-a")).toEqual(menu);
-  await expect(confirmSafe(db, "missing", ["peanut"])).rejects.toThrow("missing");
+  await expect(confirmSafe(db, "missing", [reason("peanut")])).rejects.toThrow("missing");
 });

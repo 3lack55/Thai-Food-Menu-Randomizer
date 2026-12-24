@@ -1,4 +1,5 @@
-import type { Hazard, MenuItem } from "../domain/types";
+import { coversReason } from "../domain/exclusions";
+import type { CutReason, MenuItem } from "../domain/types";
 import type { AppDatabase } from "./db";
 import { SEED_FIELDS, type SeedField } from "./seed";
 
@@ -37,6 +38,9 @@ export function saveMenuEdits(db: AppDatabase, id: string, edits: MenuEdits): Pr
 }
 
 // รวมกับที่ยืนยันไว้เดิมใน transaction เดียว การกดซ้อนกันจึงไม่ทับกัน
-export function confirmSafe(db: AppDatabase, id: string, hazards: Hazard[]): Promise<void> {
-  return updateMenu(db, id, (menu) => ({ confirmedSafe: [...new Set([...menu.confirmedSafe, ...hazards])] }));
+export function confirmSafe(db: AppDatabase, id: string, reasons: CutReason[]): Promise<void> {
+  return updateMenu(db, id, ({ confirmedSafe }) => {
+    const added = reasons.filter((reason) => !confirmedSafe.some((confirmed) => coversReason(confirmed, reason)));
+    return { confirmedSafe: [...confirmedSafe, ...added] };
+  });
 }

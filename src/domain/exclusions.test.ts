@@ -1,17 +1,19 @@
 // src/domain/exclusions.test.ts
 import { describe, expect, test } from "vitest";
 import { applyExclusions } from "./exclusions";
-import { allergy, dislike, makeMenu } from "./testFixtures";
-import type { Exclusion, Hazard, MenuItem } from "./types";
+import { allergy, dislike, makeMenu, reason } from "./testFixtures";
+import type { CutReason, Exclusion, Hazard, MenuItem } from "./types";
 
 const check = (menu: Partial<MenuItem>, exclusions: Exclusion[]) => applyExclusions(makeMenu(menu), exclusions);
-const hazards = (menu: Partial<MenuItem>, exclusions: Exclusion[]): Hazard[] => {
+const reasons = (menu: Partial<MenuItem>, exclusions: Exclusion[]): CutReason[] => {
   const result = check(menu, exclusions);
-  return result.status === "cut" ? result.hazards : [];
+  return result.status === "cut" ? result.reasons : [];
 };
+const hazards = (menu: Partial<MenuItem>, exclusions: Exclusion[]): Hazard[] =>
+  reasons(menu, exclusions).map(({ hazard }) => hazard);
 const candidate = (menu: Partial<MenuItem>, exclusions: Exclusion[]) => {
   const result = check(menu, exclusions);
-  if (result.status === "cut") throw new Error(`cut: ${result.hazards.join()}`);
+  if (result.status === "cut") throw new Error(`cut: ${JSON.stringify(result.reasons)}`);
   return result.candidate;
 };
 const custom = (level: Exclusion["level"]): Exclusion => ({
@@ -110,7 +112,7 @@ describe("เมนูที่ยังไม่ระบุส่วนผส�
     expect(hazards(menu, [dislike("shrimp")])).toEqual([]);
   });
   test("ยืนยันแล้วแต่เพิ่มสิ่งที่แพ้ใหม่ ต้องถูกตัดอีกครั้ง", () => {
-    const confirmed: Partial<MenuItem> = { ...menu, confirmedSafe: ["unverified:shrimp"] };
+    const confirmed: Partial<MenuItem> = { ...menu, confirmedSafe: [reason("unverified:shrimp")] };
     expect(hazards(confirmed, [allergy("shrimp")])).toEqual([]);
     expect(hazards(confirmed, [allergy("shrimp"), allergy("peanut")])).toEqual(["unverified:peanut"]);
   });
@@ -118,13 +120,13 @@ describe("เมนูที่ยังไม่ระบุส่วนผส�
 
 describe("ยืนยันว่ากินได้", () => {
   test("กลับมาเฉพาะเหตุผลที่ยืนยัน เหตุผลใหม่ยังตัด", () => {
-    const menu: Partial<MenuItem> = { contains: ["fish_sauce"], mayContain: ["peanut"], confirmedSafe: ["peanut"] };
+    const menu: Partial<MenuItem> = { contains: ["fish_sauce"], mayContain: ["peanut"], confirmedSafe: [reason("peanut")] };
     expect(hazards(menu, [allergy("peanut")])).toEqual([]);
     expect(hazards(menu, [allergy("peanut"), allergy("fish")])).toEqual(["fish_sauce"]);
   });
   test("ผลลัพธ์ยังเตือน: มีแน่บอกว่ายืนยันแล้ว ไม่แน่ยังให้ถามร้าน", () => {
     const menu: Partial<MenuItem> = {
-      contains: ["fish_sauce"], mayContain: ["peanut"], confirmedSafe: ["peanut", "fish_sauce"],
+      contains: ["fish_sauce"], mayContain: ["peanut"], confirmedSafe: [reason("peanut"), reason("fish_sauce")],
     };
     expect(candidate(menu, [allergy("peanut"), allergy("fish")]).warnings).toEqual([
       { kind: "ask", hazard: "peanut" }, { kind: "confirmed", hazard: "fish_sauce" },
@@ -133,10 +135,42 @@ describe("ยืนยันว่ากินได้", () => {
   test("ยืนยันกุ้งที่ผสมในเมนู ไม่ได้แปลว่ากินกุ้งเป็นเนื้อหลักหรือของเพิ่มได้", () => {
     const menu: Partial<MenuItem> = {
       proteinOptions: ["shrimp", "chicken"], addOns: [{ name: "กุ้ง", contains: ["shrimp"] }],
-      contains: ["shrimp"], confirmedSafe: ["shrimp"],
+      contains: ["shrimp"], confirmedSafe: [reason("shrimp")],
     };
     expect(candidate(menu, [allergy("shrimp")])).toMatchObject({ proteins: ["chicken"], addOns: [] });
     expect(hazards(menu, [allergy("shrimp"), dislike("chicken")])).toEqual(["protein:shrimp", "protein:chicken"]);
+  });
+  test("บอกระดับและความแน่นอนของแต่ละเหตุผล", () => {
+    const menu: Partial<MenuItem> = { proteinOptions: ["fish"], contains: ["egg"], mayContain: ["peanut"], customContains: ["c1"] };
+    expect(reasons(menu, [allergy("fish"), dislike("egg"), allergy("peanut"), custom("dislike")])).toEqual([
+      reason("egg", { level: "dislike" }), reason("custom:c1", { level: "dislike" }), reason("protein:fish"),
+      reason("peanut", { certain: false }),
+    ]);
+    expect(reasons(menu, [dislike("egg"), allergy("egg"), custom("allergy"), custom("dislike")])).toEqual([
+      reason("egg"), reason("custom:c1"),
+    ]);
+  });
+  test("ยืนยันตอนไม่ชอบ แล้วเปลี่ยนเป็นแพ้ ต้องถูกตัดอีกครั้ง", () => {
+    const cases: [Partial<MenuItem>, (level: Exclusion["level"]) => Exclusion][] = [
+      [{ contains: ["peanut"] }, (level) => allergy("peanut", { level })],
+      [{ proteinOptions: ["shrimp"] }, (level) => allergy("shrimp", { level })],
+      [{ customContains: ["c1"] }, custom],
+    ];
+    for (const [menu, exclusion] of cases) {
+      const asDislike = { ...menu, confirmedSafe: reasons(menu, [exclusion("dislike")]) };
+      expect(check(asDislike, [exclusion("dislike")]).status).toBe("ok");
+      expect(check(asDislike, [exclusion("allergy")]).status).toBe("cut");
+      const asAllergy = { ...menu, confirmedSafe: reasons(menu, [exclusion("allergy")]) };
+      expect(check(asAllergy, [exclusion("dislike")]).status).toBe("ok");
+    }
+  });
+  test("ยืนยันตอนบางร้านใส่ แล้วแก้แท็กเป็นมีแน่ ต้องถูกตัดอีกครั้ง", () => {
+    const confirmedSafe = reasons({ mayContain: ["peanut"] }, [allergy("peanut")]);
+    expect(hazards({ mayContain: ["peanut"], confirmedSafe }, [allergy("peanut")])).toEqual([]);
+    expect(hazards({ contains: ["peanut"], confirmedSafe }, [allergy("peanut")])).toEqual(["peanut"]);
+  });
+  test("อยู่ทั้งสองกลุ่ม ให้ถือว่ามีแน่และบอกครั้งเดียว", () => {
+    expect(reasons({ contains: ["peanut"], mayContain: ["peanut"] }, [allergy("peanut")])).toEqual([reason("peanut")]);
   });
   test("ยืนยันทุกเหตุผลที่แสดง แล้วเมนูต้องกลับมา", () => {
     const menu: Partial<MenuItem> = {
@@ -144,7 +178,7 @@ describe("ยืนยันว่ากินได้", () => {
       customContains: ["c1"], ingredientsKnown: false,
     };
     const exclusions = [allergy("fish"), allergy("shrimp"), allergy("egg"), dislike("peanut"), custom("allergy")];
-    const confirmedSafe = hazards(menu, exclusions);
+    const confirmedSafe = reasons(menu, exclusions);
     expect(confirmedSafe).toHaveLength(11);
     expect(candidate({ ...menu, confirmedSafe }, exclusions).proteins).toEqual(["fish", "shrimp"]);
   });

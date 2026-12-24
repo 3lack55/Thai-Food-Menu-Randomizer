@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**สถานะ:** เจ้าของอนุมัติแผนนี้และ[ตารางแท็กใหม่](../../seed-menu-tags.md)แล้ว ดำเนินการเสร็จแล้ว
+**สถานะ:** เจ้าของอนุมัติแผนนี้และ[ตารางแท็กใหม่](../../seed-menu-tags.md)แล้ว ดำเนินการเสร็จแล้ว ตอนตรวจพบว่าการยืนยันไม่จำระดับและความแน่นอน จึงแก้เพิ่มหลังจบแผน ให้ยึดโค้ดและแผนหลักเป็นหลัก
 
 **Goal:** กติกาแยกได้ว่าส่วนผสมไหนมีแน่และส่วนผสมไหนต้องถามร้าน บอกเหตุผลของทุกเมนูที่ถูกตัด และให้ผู้ใช้ยืนยันรายเมนูว่ากินได้
 

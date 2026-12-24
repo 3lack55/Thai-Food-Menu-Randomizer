@@ -1,5 +1,5 @@
 import { NO_FILTERS, type PickInput } from "./pick";
-import type { Exclusion, Ingredient, MenuItem, Rng } from "./types";
+import type { CutReason, Exclusion, Hazard, Ingredient, MenuItem, Rng } from "./types";
 
 export function makeMenu(overrides: Partial<MenuItem> = {}): MenuItem {
   return {
@@ -30,6 +30,11 @@ export function allergy(ingredient: Ingredient, overrides: Partial<Exclusion> = 
 
 export function dislike(ingredient: Ingredient): Exclusion {
   return allergy(ingredient, { level: "dislike" });
+}
+
+// ค่าเริ่มต้นคือการยืนยันที่ครอบคลุมที่สุด: แพ้และมีแน่
+export function reason(hazard: Hazard, overrides: Partial<CutReason> = {}): CutReason {
+  return { hazard, level: "allergy", certain: true, ...overrides };
 }
 
 // mulberry32

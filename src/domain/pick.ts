@@ -1,7 +1,7 @@
 import { applyExclusions } from "./exclusions";
 import { isResting, lastEatenAt, type MealRecord } from "./rest";
 import type {
-  AddOn, Candidate, Category, Exclusion, Hazard, MenuItem, Price, Protein, Rng, Source, SpiceLevel, Warning,
+  AddOn, Candidate, Category, CutReason, Exclusion, MenuItem, Price, Protein, Rng, Source, SpiceLevel, Warning,
 } from "./types";
 
 export type Scope = { kind: "all" } | { kind: "ids"; menuIds: string[] };
@@ -23,7 +23,7 @@ export type PickInput = {
   shownMenuIds: string[];
 };
 export type EmptyReason = "scope" | "exclusions" | "filters" | "shown";
-export type CutMenu = { menu: MenuItem; hazards: Hazard[] };
+export type CutMenu = { menu: MenuItem; reasons: CutReason[] };
 export type Pool = {
   matched: Candidate[]; // หลังข้อ 3 ใช้แสดงจำนวนเมนูที่เข้าเงื่อนไข
   fresh: Candidate[]; // หลังข้อ 4
@@ -81,7 +81,7 @@ export function buildPool(input: PickInput, now: number): Pool {
   const checked = scoped.map((menu) => ({ menu, result: applyExclusions(menu, input.exclusions) }));
   const allowed = checked.flatMap(({ result }) => (result.status === "ok" ? [result.candidate] : []));
   const cut = checked.flatMap(({ menu, result }) =>
-    result.status === "cut" ? [{ menu, hazards: result.hazards }] : [],
+    result.status === "cut" ? [{ menu, reasons: result.reasons }] : [],
   );
   const matched = allowed.flatMap((candidate) => applyFilters(candidate, input.filters) ?? []);
 

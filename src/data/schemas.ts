@@ -36,7 +36,7 @@ export const menuItemSchema: z.ZodType<MenuItem> = z.strictObject({
   price: price.nullable(),
   sources,
   customContains: uniqueArray(z.string().min(1)),
-  confirmedSafe: uniqueArray(hazard),
+  confirmedSafe: z.array(z.strictObject({ hazard, level: z.enum(["allergy", "dislike"]), certain: z.boolean() })),
   ingredientsKnown: z.boolean(),
   origin: z.enum(["seed", "user"]),
   editedFields: uniqueArray(z.string()),

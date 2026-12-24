@@ -1,7 +1,7 @@
 // src/data/seed.test.ts
 import { describe, expect, test } from "vitest";
-import { makeMenu } from "../domain/testFixtures";
-import type { MenuItem } from "../domain/types";
+import { makeMenu, reason } from "../domain/testFixtures";
+import type { Hazard, MenuItem } from "../domain/types";
 import { menuItemSchema, seedMenuSchema } from "./schemas";
 import { mergeSeed, type SeedMenu } from "./seed";
 
@@ -23,7 +23,7 @@ describe("mergeSeed", () => {
     });
   });
   test("ไม่แตะเมนูโปรด การซ่อน และแท็กที่ผู้ใช้เพิ่มเอง", () => {
-    const own = { favorite: true, hidden: true, customContains: ["c1"], confirmedSafe: ["peanut" as const] };
+    const own = { favorite: true, hidden: true, customContains: ["c1"], confirmedSafe: [reason("peanut")] };
     expect(mergeSeed(makeMenu({ id: "seed-test", ...own }), seed)).toMatchObject(own);
   });
   test("ข้อมูลที่บันทึกก่อนมีช่องใหม่ ได้ค่าเริ่มต้นครบ", () => {
@@ -53,10 +53,13 @@ describe("schemas", () => {
     expect(validSeed(overrides)).toBe(false);
   });
   test("เหตุผลที่ยืนยันต้องเป็นรูปแบบที่รู้จัก", () => {
-    expect(valid({ confirmedSafe: ["peanut", "custom:c1", "protein:fish", "unverified:custom:c1"] })).toBe(true);
+    const known: Hazard[] = ["peanut", "custom:c1", "protein:fish", "unverified:custom:c1"];
+    expect(valid({ confirmedSafe: known.map((hazard) => reason(hazard)) })).toBe(true);
     for (const hazard of ["shellfish", "protein:crab", "custom:", "unverified:"]) {
-      expect(valid({ confirmedSafe: [hazard] })).toBe(false);
+      expect(valid({ confirmedSafe: [reason(hazard as Hazard)] })).toBe(false);
     }
+    expect(valid({ confirmedSafe: ["peanut"] })).toBe(false);
+    expect(valid({ confirmedSafe: [{ ...reason("peanut"), level: "maybe" }] })).toBe(false);
   });
   test("id ของเมนูตั้งต้นต้องขึ้นต้นด้วย seed-", () => {
     expect(validSeed({ id: "pad-thai" })).toBe(false);
