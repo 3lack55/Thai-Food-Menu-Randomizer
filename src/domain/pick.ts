@@ -1,6 +1,8 @@
 import { applyExclusions } from "./exclusions";
 import { isResting, lastEatenAt, type MealRecord } from "./rest";
-import type { AddOn, Candidate, Category, Exclusion, MenuItem, Price, Protein, Rng, Source, SpiceLevel } from "./types";
+import type {
+  AddOn, Candidate, Category, Exclusion, Hazard, MenuItem, Price, Protein, Rng, Source, SpiceLevel, Warning,
+} from "./types";
 
 export type Scope = { kind: "all" } | { kind: "ids"; menuIds: string[] };
 export type Filters = {
@@ -21,12 +23,13 @@ export type PickInput = {
   shownMenuIds: string[];
 };
 export type EmptyReason = "scope" | "exclusions" | "filters" | "shown";
+export type CutMenu = { menu: MenuItem; hazards: Hazard[] };
 export type Pool = {
   matched: Candidate[]; // หลังข้อ 3 ใช้แสดงจำนวนเมนูที่เข้าเงื่อนไข
   fresh: Candidate[]; // หลังข้อ 4
   available: Candidate[]; // หลังข้อ 5
   restingCount: number; // จำนวนใน matched ที่พักอยู่
-  unverifiedCut: number; // จำนวนที่ได้สถานะ unverified
+  cut: CutMenu[]; // เมนูในขอบเขตที่ถูกตัดเพราะรายการไม่กิน พร้อมเหตุผล
   emptyReason: EmptyReason | null; // ขั้นแรกที่หมด, null รวมกรณีหมดเพราะช่วงพัก
 };
 
@@ -35,6 +38,7 @@ export type PickResult = {
   protein: Protein | null;
   spice: SpiceLevel | null;
   addOn: AddOn | null;
+  warnings: Warning[];
 };
 export type PickOutcome =
   | { kind: "picked"; result: PickResult; restRelaxed: boolean }
@@ -74,8 +78,11 @@ function applyFilters(candidate: Candidate, filters: Filters): Candidate | null 
 
 export function buildPool(input: PickInput, now: number): Pool {
   const scoped = menusInScope(input.menus, input.scope);
-  const checked = scoped.map((menu) => applyExclusions(menu, input.exclusions));
-  const allowed = checked.flatMap((result) => (result.status === "ok" ? [result.candidate] : []));
+  const checked = scoped.map((menu) => ({ menu, result: applyExclusions(menu, input.exclusions) }));
+  const allowed = checked.flatMap(({ result }) => (result.status === "ok" ? [result.candidate] : []));
+  const cut = checked.flatMap(({ menu, result }) =>
+    result.status === "cut" ? [{ menu, hazards: result.hazards }] : [],
+  );
   const matched = allowed.flatMap((candidate) => applyFilters(candidate, input.filters) ?? []);
 
   const shown = new Set(input.shownMenuIds);
@@ -94,7 +101,7 @@ export function buildPool(input: PickInput, now: number): Pool {
     fresh,
     available: fresh.filter((candidate) => !resting(candidate)),
     restingCount: matched.filter(resting).length,
-    unverifiedCut: checked.filter((result) => result.status === "unverified").length,
+    cut,
     emptyReason: stages.find(([, remaining]) => remaining.length === 0)?.[0] ?? null,
   };
 }
@@ -123,12 +130,13 @@ function longestUneaten(candidates: Candidate[], history: MealRecord[], now: num
   return candidates.filter((candidate) => eatenAt(candidate) === oldest);
 }
 
-function pickOptions({ menu, proteins, spices, addOns }: Candidate, rng: Rng): PickResult {
+function pickOptions({ menu, proteins, spices, addOns, warnings }: Candidate, rng: Rng): PickResult {
   return {
     menuId: menu.id,
     protein: optionalItem(proteins, rng),
     spice: optionalItem(spices, rng),
     addOn: addOns.length > 0 && rng() < ADD_ON_CHANCE ? randomItem(addOns, rng) : null,
+    warnings,
   };
 }
 

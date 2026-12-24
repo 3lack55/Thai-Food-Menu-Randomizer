@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { applyExclusions } from "../domain/exclusions";
+import { dislike } from "../domain/testFixtures";
 import type { Ingredient } from "../domain/types";
 import { seedMenuSchema } from "./schemas";
 import { mergeSeed } from "./seed";
@@ -9,10 +10,9 @@ import { SEED_MENUS } from "./seedMenus";
 import { renderTagDocument } from "./tagDocument";
 
 const always = (ingredient: Ingredient) =>
-  SEED_MENUS.filter((seed) => {
-    const exclusion = { target: { kind: "builtin" as const, ingredient }, level: "dislike" as const, allowedSeasonings: [] };
-    return applyExclusions(mergeSeed(undefined, seed), [exclusion]).status === "blocked";
-  }).map((menu) => menu.name);
+  SEED_MENUS.filter((seed) => applyExclusions(mergeSeed(undefined, seed), [dislike(ingredient)]).status === "cut").map(
+    (menu) => menu.name,
+  );
 
 describe("เมนูตั้งต้น", () => {
   test("ครบ 82 เมนูตามจำนวนแต่ละประเภท", () => {
@@ -30,6 +30,9 @@ describe("เมนูตั้งต้น", () => {
   test("ไม่มี id หรือชื่อซ้ำ", () => {
     expect(new Set(SEED_MENUS.map((menu) => menu.id)).size).toBe(82);
     expect(new Set(SEED_MENUS.map((menu) => menu.name)).size).toBe(82);
+  });
+  test("ส่วนผสมเดียวกันไม่อยู่ทั้งกลุ่มมีแน่และกลุ่มถามร้าน", () => {
+    expect(SEED_MENUS.filter((menu) => menu.mayContain.some((item) => menu.contains.includes(item)))).toEqual([]);
   });
   test("ตรงกับตารางแท็กที่เจ้าของตรวจ", () => {
     const approved = readFileSync(new URL("../../docs/seed-menu-tags.md", import.meta.url), "utf8");

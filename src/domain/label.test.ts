@@ -7,7 +7,7 @@ import type { PickResult } from "./pick";
 import { makeMenu } from "./testFixtures";
 
 const result = (overrides: Partial<PickResult>): PickResult => ({
-  menuId: "menu", protein: null, spice: null, addOn: null, ...overrides,
+  menuId: "menu", protein: null, spice: null, addOn: null, warnings: [], ...overrides,
 });
 const kaprao = makeMenu({
   name: "ข้าวผัดกะเพรา", proteinOptions: ["pork", "crispy_pork", "chicken", "none"], spiceOptions: [1, 2, 3],

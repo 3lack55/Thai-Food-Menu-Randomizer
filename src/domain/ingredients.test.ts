@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { applyExclusions } from "./exclusions";
-import { makeMenu } from "./testFixtures";
+import { dislike, makeMenu } from "./testFixtures";
 import type { Ingredient, Protein } from "./types";
 
 test.each<[Protein, Ingredient]>([
@@ -8,8 +8,6 @@ test.each<[Protein, Ingredient]>([
   ["fish", "fish"], ["shrimp", "shrimp"], ["squid", "squid"], ["tofu", "soy"], ["egg", "egg"],
 ])("ตัวเลือกเนื้อ %s ถูกตัดเมื่อไม่กิน %s", (protein, ingredient) => {
   const menu = makeMenu({ proteinOptions: [protein, "none"] });
-  const result = applyExclusions(menu, [
-    { target: { kind: "builtin", ingredient }, level: "dislike", allowedSeasonings: [] },
-  ]);
+  const result = applyExclusions(menu, [dislike(ingredient)]);
   expect(result).toMatchObject({ status: "ok", candidate: { proteins: ["none"] } });
 });

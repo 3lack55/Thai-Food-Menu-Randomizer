@@ -1,5 +1,5 @@
 import { NO_FILTERS, type PickInput } from "./pick";
-import type { MenuItem, Rng } from "./types";
+import type { Exclusion, Ingredient, MenuItem, Rng } from "./types";
 
 export function makeMenu(overrides: Partial<MenuItem> = {}): MenuItem {
   return {
@@ -10,7 +10,9 @@ export function makeMenu(overrides: Partial<MenuItem> = {}): MenuItem {
     spiceOptions: [0],
     addOns: [],
     contains: [],
+    mayContain: [],
     customContains: [],
+    confirmedSafe: [],
     ingredientsKnown: true,
     price: 1,
     sources: ["cook", "buy"],
@@ -20,6 +22,14 @@ export function makeMenu(overrides: Partial<MenuItem> = {}): MenuItem {
     hidden: false,
     ...overrides,
   };
+}
+
+export function allergy(ingredient: Ingredient, overrides: Partial<Exclusion> = {}): Exclusion {
+  return { target: { kind: "builtin", ingredient }, level: "allergy", allowedSeasonings: [], onMayContain: "cut", ...overrides };
+}
+
+export function dislike(ingredient: Ingredient): Exclusion {
+  return allergy(ingredient, { level: "dislike" });
 }
 
 // mulberry32

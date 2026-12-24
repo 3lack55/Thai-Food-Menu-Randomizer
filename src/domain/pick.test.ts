@@ -1,8 +1,8 @@
 // src/domain/pick.test.ts
 import { describe, expect, test } from "vitest";
 import { NO_FILTERS, pick, type PickInput, type PickResult } from "./pick";
-import { makeInput, makeMenu, seededRng } from "./testFixtures";
-import type { Exclusion, MenuItem } from "./types";
+import { allergy, dislike, makeInput, makeMenu, seededRng } from "./testFixtures";
+import type { MenuItem } from "./types";
 
 const NOW = new Date(2026, 11, 24, 12).getTime();
 const DAY = 86_400_000;
@@ -28,10 +28,8 @@ describe("ไม่กินหมู 10,000 ครั้ง", () => {
     makeMenu({ id: "hidden-pork", proteinOptions: ["shrimp"], contains: ["pork"] }),
     makeMenu({ id: "fish", proteinOptions: ["fish"] }),
   ];
-  test.each(["allergy", "dislike"] as const)("ระดับ %s", (level) => {
-    const exclusions: Exclusion[] = [
-      { target: { kind: "builtin", ingredient: "pork" }, level, allowedSeasonings: [] },
-    ];
+  test.each([["แพ้", allergy("pork")], ["ไม่ชอบ", dislike("pork")]])("ระดับ %s", (_level, exclusion) => {
+    const exclusions = [exclusion];
     const results = sample({ menus, exclusions });
     expect(new Set(results.map((r) => r.menuId))).toEqual(new Set(["kaprao", "fish"]));
     expect(new Set(results.map((r) => r.protein))).toEqual(new Set(["chicken", "fish"]));
@@ -76,15 +74,18 @@ describe("น้ำหนักและตัวเลือก", () => {
   });
   test("ของเพิ่มที่ไม่กินไม่ออก แม้เมนูยังมีของเพิ่มอื่น", () => {
     const addOns = [{ name: "กากหมู", contains: ["pork" as const] }, { name: "ไข่ดาว", contains: ["egg" as const] }];
-    const exclusions: Exclusion[] = [
-      { target: { kind: "builtin", ingredient: "pork" }, level: "allergy", allowedSeasonings: [] },
-    ];
+    const exclusions = [allergy("pork")];
     const results = sample({ menus: [makeMenu({ addOns })], exclusions }, 200);
     expect(new Set(results.map((r) => r.addOn?.name))).toEqual(new Set([undefined, "ไข่ดาว"]));
   });
+  test("ผลลัพธ์มีคำเตือนของเมนูที่สุ่มได้", () => {
+    const menus = [makeMenu({ mayContain: ["peanut"] })];
+    const exclusions = [allergy("peanut", { onMayContain: "ask" })];
+    expect(sample({ menus, exclusions }, 1)[0]?.warnings).toEqual([{ kind: "ask", hazard: "peanut" }]);
+  });
   test("ช่องที่ยังไม่ระบุได้ null", () => {
     const menus = [makeMenu({ proteinOptions: [], spiceOptions: [] })];
-    expect(sample({ menus }, 1)).toEqual([{ menuId: "menu", protein: null, spice: null, addOn: null }]);
+    expect(sample({ menus }, 1)).toEqual([{ menuId: "menu", protein: null, spice: null, addOn: null, warnings: [] }]);
   });
   test.each([0, 1 - Number.EPSILON])("rng คืน %s ยังได้ผลที่ถูกต้อง", (value) => {
     const menus = [makeMenu({ id: "a", proteinOptions: ["pork", "chicken"] }), makeMenu({ id: "b", proteinOptions: ["pork", "chicken"] })];
@@ -131,9 +132,7 @@ describe("เมื่อไม่มีเมนูเหลือ", () => {
     });
   });
   test("ไม่ผ่อนรายการไม่กิน แม้เมนูอื่นพักหมด", () => {
-    const exclusions: Exclusion[] = [
-      { target: { kind: "builtin", ingredient: "peanut" }, level: "dislike", allowedSeasonings: [] },
-    ];
+    const exclusions = [dislike("peanut")];
     const withPeanut = [...menus, makeMenu({ id: "peanut", contains: ["peanut"] })];
     expect(pick(makeInput({ menus: withPeanut, history, exclusions }), seededRng(1), NOW)).toMatchObject({
       result: { menuId: "a" }, restRelaxed: true,

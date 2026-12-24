@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**สถานะ:** รอเจ้าของตรวจ ห้ามเริ่มจนกว่าจะอนุมัติทั้งแผนนี้และ[ตารางแท็กใหม่](../../seed-menu-tags-next.md)
+**สถานะ:** เจ้าของอนุมัติแผนนี้และ[ตารางแท็กใหม่](../../seed-menu-tags.md)แล้ว กำลังดำเนินการ
 
 **Goal:** กติกาแยกได้ว่าส่วนผสมไหนมีแน่และส่วนผสมไหนต้องถามร้าน บอกเหตุผลของทุกเมนูที่ถูกตัด และให้ผู้ใช้ยืนยันรายเมนูว่ากินได้
 
@@ -48,7 +48,7 @@
 - Produces จาก `pick.ts`: `CutMenu = { menu: MenuItem; hazards: Hazard[] }`, `Pool.cut: CutMenu[]` แทน `unverifiedCut` และ `PickResult.warnings: Warning[]`
 - Produces จาก `testFixtures.ts`: `allergy(ingredient, overrides?: Partial<Exclusion>)` และ `dislike(ingredient)`
 
-- [ ] **Step 1: แก้ชนิดข้อมูลและตัวช่วยเทสต์**
+- [x] **Step 1: แก้ชนิดข้อมูลและตัวช่วยเทสต์**
 
 ```diff
 // src/domain/types.ts
@@ -114,7 +114,7 @@
  // mulberry32
 ```
 
-- [ ] **Step 2: แทนที่ `exclusions.test.ts` ทั้งไฟล์**
+- [x] **Step 2: แทนที่ `exclusions.test.ts` ทั้งไฟล์**
 
 ```ts
 // src/domain/exclusions.test.ts
@@ -270,7 +270,7 @@ describe("ยืนยันว่ากินได้", () => {
 });
 ```
 
-- [ ] **Step 3: ปรับเทสต์อื่น** ใน `label.test.ts` ทำเฉพาะเพิ่ม `warnings: []` ในตัวช่วย `result` ส่วนที่เหลือเป็นของ Task 2
+- [x] **Step 3: ปรับเทสต์อื่น** ใน `label.test.ts` ทำเฉพาะเพิ่ม `warnings: []` ในตัวช่วย `result` ส่วนที่เหลือเป็นของ Task 2
 
 ```diff
 // src/domain/ingredients.test.ts
@@ -453,9 +453,9 @@ describe("ยืนยันว่ากินได้", () => {
    sources: ["buy"], ...overrides,
 ```
 
-- [ ] **Step 4: รันให้เห็นว่าไม่ผ่าน** `npx vitest run` ต้อง FAIL ใน `exclusions`, `pool`, `pick`, `seed` และ `seedMenus`
+- [x] **Step 4: รันให้เห็นว่าไม่ผ่าน** `npx vitest run` ต้อง FAIL ใน `exclusions`, `pool`, `pick`, `seed` และ `seedMenus`
 
-- [ ] **Step 5: เขียน `applyExclusions` ใหม่** ตามกฎนี้
+- [x] **Step 5: เขียน `applyExclusions` ใหม่** ตามกฎนี้
   - รวมทุกรายการเป็น map จากส่วนผสมไปยังนโยบาย `cut` หรือ `ask` โดย `cut` ชนะเสมอ ระดับไม่ชอบเป็น `ask` เสมอ เครื่องปรุงได้นโยบายเดียวกับสิ่งที่แพ้
   - เหตุผลที่มีแน่ เรียงตามนี้: ส่วนผสมใน `contains`, `custom:<id>`, `protein:<เนื้อ>` ทุกตัวเมื่อไม่เหลือเนื้อที่กินได้, `unverified:<สิ่งที่แพ้>` ต่อรายการแพ้เมื่อ `ingredientsKnown` เป็น false (สิ่งที่พิมพ์เองใช้ `unverified:custom:<id>`)
   - เหตุผลที่ต้องถามคือส่วนผสมใน `mayContain` ที่อยู่ใน map จะตัดเมื่อเป็น `cut`
@@ -463,11 +463,11 @@ describe("ยืนยันว่ากินได้", () => {
   - เมนูที่ผ่าน: `warnings` มี `ask` ของทุกสิ่งที่ต้องถามแม้ยืนยันแล้ว ตามด้วย `confirmed` ของสิ่งที่มีแน่
   - เนื้อที่ใช้สุ่มคือตัวที่กินได้ ใช้ตัวที่ยืนยันเฉพาะเมื่อไม่มีตัวที่กินได้เหลือ ของเพิ่มที่ไม่กินตัดเสมอ
 
-- [ ] **Step 6: แก้ `pick.ts`** เก็บเมนูที่ถูกตัดลง `Pool.cut` ตามลำดับเมนู และส่ง `warnings` ของเมนูที่สุ่มได้ไปกับ `PickResult`
+- [x] **Step 6: แก้ `pick.ts`** เก็บเมนูที่ถูกตัดลง `Pool.cut` ตามลำดับเมนู และส่ง `warnings` ของเมนูที่สุ่มได้ไปกับ `PickResult`
 
-- [ ] **Step 7: แก้ `seed.ts` และ `schemas.ts`** เพิ่ม `mayContain` ใน `SEED_FIELDS`, ให้ `mergeSeed` เริ่มจากค่าเริ่มต้นของเมนูใหม่ก่อนทับด้วยข้อมูลเดิม เพื่อให้ข้อมูลเก่าได้ช่องที่ขาด และให้ schema ของ `confirmedSafe` รับเฉพาะรูปแบบใน `Hazard` ด้วย `z.templateLiteral`
+- [x] **Step 7: แก้ `seed.ts` และ `schemas.ts`** เพิ่ม `mayContain` ใน `SEED_FIELDS`, ให้ `mergeSeed` เริ่มจากค่าเริ่มต้นของเมนูใหม่ก่อนทับด้วยข้อมูลเดิม เพื่อให้ข้อมูลเก่าได้ช่องที่ขาด และให้ schema ของ `confirmedSafe` รับเฉพาะรูปแบบใน `Hazard` ด้วย `z.templateLiteral`
 
-- [ ] **Step 8: แก้ `tagDocument.ts` ตามนี้ทุกบรรทัด** แล้วแทนที่ `docs/seed-menu-tags.md` ด้วย `docs/seed-menu-tags-next.md` โดยไม่เหลือไฟล์ `-next`
+- [x] **Step 8: แก้ `tagDocument.ts` ตามนี้ทุกบรรทัด** แล้วแทนที่ `docs/seed-menu-tags.md` ด้วย `docs/seed-menu-tags-next.md` โดยไม่เหลือไฟล์ `-next`
 
 ```diff
 // src/data/tagDocument.ts
@@ -538,11 +538,11 @@ describe("ยืนยันว่ากินได้", () => {
    return lines.join("\n");
 ```
 
-- [ ] **Step 9: แก้ `seedMenus.ts`** ให้ `contains` และ `mayContain` ตรงกับคอลัมน์ "มีแน่" และ "ถามร้านก่อน" ช่องอื่นไม่เปลี่ยน และเพิ่ม `SEED_VERSION` เป็น 2
+- [x] **Step 9: แก้ `seedMenus.ts`** ให้ `contains` และ `mayContain` ตรงกับคอลัมน์ "มีแน่" และ "ถามร้านก่อน" ช่องอื่นไม่เปลี่ยน และเพิ่ม `SEED_VERSION` เป็น 2
 
-- [ ] **Step 10: รันให้ผ่าน** `npm test`, `npm run typecheck` และ `npm run lint` ต้องผ่าน
+- [x] **Step 10: รันให้ผ่าน** `npm test`, `npm run typecheck` และ `npm run lint` ต้องผ่าน
 
-- [ ] **Step 11: Commit** `feat: separate certain and ask-the-shop ingredients`
+- [x] **Step 11: Commit** `feat: separate certain and ask-the-shop ingredients`
 
 ---
 

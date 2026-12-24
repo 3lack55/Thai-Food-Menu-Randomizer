@@ -8,6 +8,13 @@ const uniqueArray = <T extends z.ZodType>(item: T) =>
 const name = z.string().min(1).refine((value) => value === value.trim(), "มีช่องว่างหัวท้าย");
 const ingredient = z.enum([...MAIN_INGREDIENTS, ...SEASONINGS]);
 const price = z.literal([1, 2, 3]);
+// รูปแบบต้องตรงกับชนิด Hazard
+const hazard = z.union([
+  ingredient,
+  z.templateLiteral(["custom:", z.string().min(1)]),
+  z.templateLiteral(["protein:", z.enum(PROTEINS)]),
+  z.templateLiteral(["unverified:", z.string().min(1)]),
+]);
 
 // ช่องที่เมนูทุกชนิดตรวจเหมือนกัน
 const commonShape = {
@@ -15,6 +22,7 @@ const commonShape = {
   category: z.enum(["rice", "noodle", "curry", "stirfry", "salad", "dip"]),
   addOns: z.array(z.strictObject({ name, contains: uniqueArray(ingredient) })),
   contains: uniqueArray(ingredient),
+  mayContain: uniqueArray(ingredient),
 };
 const proteinOptions = uniqueArray(z.enum(PROTEINS));
 const spiceOptions = uniqueArray(z.literal([0, 1, 2, 3]));
@@ -28,6 +36,7 @@ export const menuItemSchema: z.ZodType<MenuItem> = z.strictObject({
   price: price.nullable(),
   sources,
   customContains: uniqueArray(z.string().min(1)),
+  confirmedSafe: uniqueArray(hazard),
   ingredientsKnown: z.boolean(),
   origin: z.enum(["seed", "user"]),
   editedFields: uniqueArray(z.string()),

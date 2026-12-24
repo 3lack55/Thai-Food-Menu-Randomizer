@@ -11,7 +11,7 @@ beforeEach(() => { db = new AppDatabase("test"); });
 afterEach(() => db.delete());
 
 const seed = (id: string, overrides: Partial<SeedMenu> = {}): SeedMenu => ({
-  id, name: id, category: "rice", proteinOptions: ["none"], spiceOptions: [0], addOns: [], contains: [], price: 1,
+  id, name: id, category: "rice", proteinOptions: ["none"], spiceOptions: [0], addOns: [], contains: [], mayContain: [], price: 1,
   sources: ["buy"], ...overrides,
 });
 

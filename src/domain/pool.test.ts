@@ -1,16 +1,14 @@
 // src/domain/pool.test.ts
 import { describe, expect, test } from "vitest";
 import { buildPool, NO_FILTERS, type Filters, type PickInput } from "./pick";
-import { makeInput, makeMenu } from "./testFixtures";
-import type { Candidate, Exclusion } from "./types";
+import { allergy, dislike, makeInput, makeMenu } from "./testFixtures";
+import type { Candidate } from "./types";
 
 const NOW = new Date(2026, 11, 24, 12).getTime();
 const ids = (list: Candidate[]) => list.map((c) => c.menu.id);
 const pool = (overrides: Partial<PickInput>) => buildPool(makeInput(overrides), NOW);
 const only = (filters: Partial<Filters>): Filters => ({ ...NO_FILTERS, ...filters });
-const noPork: Exclusion = {
-  target: { kind: "builtin", ingredient: "pork" }, level: "dislike", allowedSeasonings: [],
-};
+const noPork = dislike("pork");
 const [a, b, c] = ["a", "b", "c"].map((id) => makeMenu({ id })) as [
   ReturnType<typeof makeMenu>, ReturnType<typeof makeMenu>, ReturnType<typeof makeMenu>,
 ];
@@ -66,10 +64,17 @@ describe("จำนวนและสาเหตุที่หมด", () => {
   test("จำนวนที่พักอยู่รวมเมนูที่ออกแล้วในรอบ", () => {
     expect(pool({ menus: [a, b, c], shownMenuIds: ["b"], history: restB }).restingCount).toBe(1);
   });
-  test("นับเมนูที่ถูกตัดเพราะยังไม่ระบุส่วนผสม", () => {
-    const menus = [a, makeMenu({ id: "u", ingredientsKnown: false })];
-    const exclusions: Exclusion[] = [{ ...noPork, level: "allergy" }];
-    expect(pool({ menus, exclusions })).toMatchObject({ unverifiedCut: 1, emptyReason: null });
+  test("บอกเมนูที่ถูกตัดพร้อมเหตุผล เฉพาะในขอบเขตและไม่ขึ้นกับตัวกรอง", () => {
+    const unknown = makeMenu({ id: "unknown", ingredientsKnown: false });
+    const broth = makeMenu({ id: "broth", mayContain: ["pork"] });
+    const outside = makeMenu({ id: "outside", contains: ["pork"] });
+    const result = pool({
+      menus: [a, unknown, broth, outside], scope: { kind: "ids", menuIds: ["a", "unknown", "broth"] },
+      exclusions: [allergy("pork")], filters: only({ prices: [3] }),
+    });
+    expect(result.cut).toEqual([
+      { menu: unknown, hazards: ["unverified:pork"] }, { menu: broth, hazards: ["pork"] },
+    ]);
   });
   test.each<[string, Partial<PickInput>]>([
     ["scope", { menus: [] }],
