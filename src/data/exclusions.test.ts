@@ -2,7 +2,7 @@
 import "fake-indexeddb/auto";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { setLevel } from "../domain/exclusionList";
-import { allergy, makeMenu } from "../domain/testFixtures";
+import { allergy, makeMenu, reason } from "../domain/testFixtures";
 import type { Ingredient } from "../domain/types";
 import { AppDatabase, DEFAULT_SETTINGS } from "./db";
 import { addCustomExclusion, deleteCustomIngredient, updateExclusions } from "./exclusions";
@@ -35,8 +35,11 @@ test("ลบสิ่งที่พิมพ์เอง หายจากร�
   const { id } = (await db.customIngredients.toArray())[0]!;
   await updateExclusions(db, (current) => [...current, allergy("egg")]);
   await db.menus.bulkAdd([makeMenu({ id: "a", customContains: [id, "other"] }), makeMenu({ id: "b", customContains: ["other"] })]);
+  await db.menus.update("a", { confirmedSafe: [reason(`custom:${id}`), reason(`unverified:custom:${id}`), reason("egg")] });
   await deleteCustomIngredient(db, id);
   expect(await db.customIngredients.count()).toBe(0);
   expect(await exclusions()).toEqual([allergy("egg")]);
   expect((await db.menus.toArray()).map(({ customContains }) => customContains)).toEqual([["other"], ["other"]]);
+  // การยืนยันที่ค้างอยู่จะขึ้นเป็นรายการที่ไม่มีชื่อ
+  expect((await db.menus.get("a"))?.confirmedSafe).toEqual([reason("egg")]);
 });

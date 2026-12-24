@@ -52,6 +52,30 @@ describe("สำรองและกู้คืน", () => {
     expect(title()).toBe("วันนี้กินอะไรดี");
     expect(button("ข้าว").getAttribute("aria-pressed")).toBe("false");
   });
+  test("กู้คืนไม่สำเร็จ ไม่บอกว่ากู้แล้ว ข้อความของไฟล์ก่อนหน้าหายไป และข้อมูลเดิมยังอยู่", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const user = await open({ menus: named("ก") });
+    const text = await createBackup(db);
+    await user.click(button("ตั้งค่า"));
+    await user.upload(choose(), backupFile("{}"));
+    await screen.findByRole("status");
+    await user.upload(choose(), backupFile(text));
+    await screen.findByRole("dialog");
+    expect(screen.queryByRole("status")).toBeNull();
+    vi.spyOn(db.menus, "bulkAdd").mockImplementationOnce(() => { throw new Error("เต็ม"); });
+    await user.click(button("แทนที่"));
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.queryByRole("status")).toBeNull();
+    expect((await db.menus.toArray()).map(({ name }) => name)).toEqual(["ก"]);
+  });
+  test("อ่านไฟล์ไม่ได้ บอกผู้ใช้", async () => {
+    const user = await open({ menus: named("ก") });
+    await user.click(button("ตั้งค่า"));
+    const file = backupFile("{}");
+    file.text = () => Promise.reject(new Error("อ่านไม่ได้"));
+    await user.upload(choose(), file);
+    expect((await screen.findByRole("status")).textContent).toMatch(/^ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอป/);
+  });
   test.each([
     ["ไฟล์อื่น", "{}", /^ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอป/],
     ["ไฟล์จากรุ่นใหม่กว่า", JSON.stringify({ app: "thai-food-menu-randomizer", formatVersion: 99, data: {} }), /^ไฟล์นี้มาจากแอปรุ่นใหม่กว่า/],

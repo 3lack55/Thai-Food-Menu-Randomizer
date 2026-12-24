@@ -40,10 +40,10 @@ export function toggleIngredient(values: FormValues, group: "contains" | "mayCon
   };
 }
 
-// ของเพิ่มที่เพิ่งเพิ่มหรือเปลี่ยนชื่อ แอปยังไม่รู้ว่ามีอะไร ผู้ใช้ต้องยืนยันใหม่
+// ของเพิ่มที่เพิ่งเพิ่มหรือเปลี่ยนชื่อ แอปยังไม่รู้ว่ามีอะไร ผู้ใช้ต้องยืนยันใหม่ แถวที่ไม่มีชื่อไม่ถูกบันทึกจึงไม่นับ
 export function setAddOns(values: FormValues, addOns: AddOn[]): FormValues {
   const removed = addOns.length < values.addOns.length;
-  const needsConfirm = !removed && addOns.some((addOn, index) => addOn.name !== values.addOns[index]?.name);
+  const needsConfirm = !removed && addOns.some(({ name }, index) => name.trim() && name !== values.addOns[index]?.name);
   return { ...values, addOns, ingredientsKnown: values.ingredientsKnown && !needsConfirm };
 }
 

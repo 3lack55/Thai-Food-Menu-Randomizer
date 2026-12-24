@@ -3,6 +3,7 @@ import { FormSheet } from "../../components/FormSheet";
 import { MenuChecklist } from "../../components/MenuChecklist";
 import { deleteCollection, saveCollection } from "../../data/collections";
 import type { AppDatabase } from "../../data/db";
+import { sameContent } from "../../domain/sameContent";
 import { toggled } from "../../domain/toggled";
 import type { Collection, MenuItem } from "../../domain/types";
 
@@ -18,7 +19,7 @@ export function CollectionFormSheet({ db, menus, collection, onClose }: Props) {
   return (
     <FormSheet
       title={collection ? "แก้ไขชุด" : "สร้างชุด"}
-      changed={name !== initial.name || JSON.stringify(menuIds) !== JSON.stringify(initial.menuIds)}
+      changed={!sameContent({ name, menuIds }, initial)}
       problem={name.trim() ? null : "ใส่ชื่อชุดก่อน"}
       onSave={() => saveCollection(db, { id: collection?.id, name: name.trim(), menuIds })}
       remove={

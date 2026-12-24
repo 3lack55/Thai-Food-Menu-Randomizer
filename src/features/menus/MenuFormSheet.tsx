@@ -7,6 +7,7 @@ import type { Snapshot } from "../../data/snapshot";
 import {
   CATEGORY_SHORT_LABELS, INGREDIENT_LABELS, PRICE_LABELS, PROTEIN_LABELS, SOURCE_LABELS, SPICE_LABELS,
 } from "../../domain/label";
+import { sameContent } from "../../domain/sameContent";
 import { toggled } from "../../domain/toggled";
 import { MAIN_INGREDIENTS, PROTEINS, SEASONINGS, type AddOn, type Category, type MenuItem } from "../../domain/types";
 import { formValues, sameNameMenu, setAddOns, toDraft, toggleIngredient, type FormValues } from "./menuForm";
@@ -37,7 +38,7 @@ export function MenuFormSheet({ db, snapshot, menu, onClose }: Props) {
   return (
     <FormSheet
       title={menu ? "แก้ไขเมนู" : "เพิ่มเมนู"}
-      changed={JSON.stringify(values) !== JSON.stringify(initial)}
+      changed={!sameContent(values, initial)}
       problem={draft ? null : "ใส่ชื่อเมนูและเลือกประเภทก่อน"}
       onSave={async () => {
         if (!draft) return;

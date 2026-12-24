@@ -32,6 +32,13 @@ test("สร้างชุดแล้วสุ่มจากชุดนั�
   await user.click(button("สุ่มให้เลย"));
   expect(title()).toBe("ข");
 });
+test("มีหลายชุด สุ่มจากชุดที่กด", async () => {
+  const user = await open({
+    menus: named("ก", "ข"), collections: [{ id: "1", name: "ก", menuIds: ["id-ก"] }, { id: "2", name: "ข", menuIds: ["id-ข"] }],
+  });
+  await user.click(button("สุ่มจากชุดข"));
+  expect(button("จากชุด ข")).toBeTruthy();
+});
 test("เปลี่ยนชื่อและเอาเมนูออก แก้ชุดเดิมไม่สร้างใหม่ จำนวนไม่นับเมนูที่ซ่อน", async () => {
   const user = await open({
     menus: [...named("ก", "ข"), makeMenu({ id: "h", hidden: true })], collections: [{ id: "c", name: "เดิม", menuIds: ["id-ก", "id-ข", "h"] }],
@@ -54,6 +61,14 @@ test.each([
   await edit(user);
   await user.click(button("ยกเลิก"));
   expect(screen.getByRole("dialog", { name: "ทิ้งที่แก้ไว้ไหม" })).toBeTruthy();
+});
+test("เอาเมนูออกแล้วติ๊กกลับ ปิดได้โดยไม่ถาม", async () => {
+  const user = await open({ menus: named("ก", "ข"), collections: [{ id: "c", name: "เดิม", menuIds: ["id-ก", "id-ข"] }] });
+  await user.click(button("แก้ไขชุดเดิม"));
+  await user.click(screen.getByRole("checkbox", { name: "ก" }));
+  await user.click(screen.getByRole("checkbox", { name: "ก" }));
+  await user.click(button("ยกเลิก"));
+  await closed();
 });
 test("ลบชุดต้องยืนยันก่อน และเมนูยังอยู่", async () => {
   const user = await open({ menus: named("ก"), collections: [{ id: "c", name: "เดิม", menuIds: ["id-ก"] }] });

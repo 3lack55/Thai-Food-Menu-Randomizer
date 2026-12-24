@@ -27,6 +27,7 @@ export function deleteCustomIngredient(db: AppDatabase, id: string): Promise<voi
     await updateExclusions(db, (current) => setLevel(current, [{ kind: "custom", customId: id }], null));
     await db.menus.toCollection().modify((menu) => {
       menu.customContains = menu.customContains.filter((other) => other !== id);
+      menu.confirmedSafe = menu.confirmedSafe.filter(({ hazard }) => !hazard.endsWith(`custom:${id}`));
     });
   });
 }

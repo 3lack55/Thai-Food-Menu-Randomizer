@@ -1,4 +1,5 @@
 import { coversReason } from "../domain/exclusions";
+import { sameContent } from "../domain/sameContent";
 import type { CutReason, MenuItem } from "../domain/types";
 import type { AppDatabase } from "./db";
 import { SEED_FIELDS, type SeedField } from "./seed";
@@ -9,18 +10,10 @@ export type MenuEdits = Partial<
 
 export type MenuDraft = Pick<MenuItem, SeedField | "customContains" | "ingredientsKnown" | "hidden">;
 
-// ฟอร์มอาจส่งค่าเดิมกลับมาคนละลำดับ จึงเรียง array ทุกชั้นก่อนเทียบ
-function canonical(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonical).sort().join()}]`;
-  if (typeof value !== "object" || value === null) return JSON.stringify(value);
-  const entries = Object.entries(value).sort(([a], [b]) => a.localeCompare(b));
-  return `{${entries.map(([key, item]) => `${key}:${canonical(item)}`).join()}}`;
-}
-
 function editedFieldsAfter(menu: MenuItem, edits: MenuEdits): string[] {
   if (menu.origin !== "seed") return menu.editedFields;
   const changed = SEED_FIELDS.filter(
-    (field) => edits[field] !== undefined && canonical(edits[field]) !== canonical(menu[field]),
+    (field) => edits[field] !== undefined && !sameContent(edits[field], menu[field]),
   );
   return [...new Set([...menu.editedFields, ...changed])];
 }

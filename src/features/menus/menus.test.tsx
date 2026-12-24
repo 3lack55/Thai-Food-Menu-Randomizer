@@ -1,5 +1,5 @@
 // src/features/menus/menus.test.tsx
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { AppDatabase } from "../../data/db";
 import { allergy, makeMenu } from "../../domain/testFixtures";
@@ -116,6 +116,20 @@ describe("เพิ่มเมนู", () => {
 });
 
 describe("แก้ ซ่อน และลบ", () => {
+  test("แก้และลบของเพิ่มเฉพาะแถวที่เลือก แถวอื่นอยู่เหมือนเดิม และบอกเมื่อต้องยืนยันส่วนผสมใหม่", async () => {
+    const addOns = ["ไข่ดาว", "กุนเชียง", "หมูกรอบ"].map((name) => ({ name, contains: [] }));
+    const user = await open({ menus: [makeMenu({ id: "a", name: "ก", addOns })] });
+    const note = /^ยังไม่ระบุส่วนผสมครบ/;
+    await user.click(button("แก้ไขก"));
+    expect(screen.getByText("รายละเอียดเพิ่มเติม").closest("details")?.open).toBe(true);
+    await user.click(button("ลบของเพิ่มที่ 2"));
+    expect(screen.queryByText(note)).toBeNull();
+    await user.type(screen.getByRole("textbox", { name: "ชื่อของเพิ่มที่ 2" }), "ทอด");
+    expect(screen.getByText(note)).toBeTruthy();
+    await user.click(button("บันทึก"));
+    await closed();
+    expect((await db.menus.get("a"))?.addOns.map(({ name }) => name)).toEqual(["ไข่ดาว", "หมูกรอบทอด"]);
+  });
   test("ติดแท็กสิ่งที่พิมพ์เองแล้วเมนูถูกตัด ไม่มีสิ่งที่พิมพ์เองก็ไม่แสดงช่องนี้", async () => {
     const custom = { ...allergy("egg"), target: { kind: "custom" as const, customId: "k" } };
     const user = await open({ menus: named("ก", "ข"), customIngredients: [{ id: "k", name: "ผักชี" }], settings: { exclusions: [custom] } });
@@ -192,6 +206,8 @@ describe("แก้ ซ่อน และลบ", () => {
     ]) {
       await dismiss();
       const ask = screen.getByRole("dialog", { name: "ทิ้งที่แก้ไว้ไหม" });
+      // ปุ่มย้อนกลับต้องปิดกล่องถามได้ แม้ฟอร์มข้างหลังห้ามปิด
+      expect(fireEvent(ask, new Event("cancel", { cancelable: true, bubbles: true }))).toBe(true);
       await user.click(within(ask).getByRole("button", { name: "ยกเลิก" }));
       expect(nameInput().value).toBe("กข");
     }
@@ -205,7 +221,24 @@ describe("แก้ ซ่อน และลบ", () => {
     await user.click(button("ยกเลิก"));
     await closed();
   });
-  test("ระหว่างบันทึกกดซ้ำไม่ได้", async () => {
+  test("เบราว์เซอร์บังคับปิดแผ่นขณะแก้ค้าง ฟอร์มเปิดคืนพร้อมสิ่งที่พิมพ์และถามก่อน", async () => {
+    const user = await open({ menus: named("ก") });
+    await user.click(button("แก้ไขก"));
+    await user.type(nameInput(), "ข");
+    act(() => screen.getByRole<HTMLDialogElement>("dialog").close());
+    expect(nameInput().value).toBe("กข");
+    await user.click(within(screen.getByRole("dialog", { name: "ทิ้งที่แก้ไว้ไหม" })).getByRole("button", { name: "ทิ้ง" }));
+    await closed();
+  });
+  test("แตะเลือกแล้วแตะออกจนเหมือนเดิม ปิดได้โดยไม่ถาม", async () => {
+    const user = await open({ menus: [makeMenu({ name: "ก", spiceOptions: [1, 2] })] });
+    await user.click(button("แก้ไขก"));
+    await user.click(chip("ความเผ็ดที่เลือกได้", "เผ็ดน้อย"));
+    await user.click(chip("ความเผ็ดที่เลือกได้", "เผ็ดน้อย"));
+    await user.click(button("ยกเลิก"));
+    await closed();
+  });
+  test("ระหว่างบันทึกกดซ้ำหรือย้อนกลับไม่ได้", async () => {
     const user = await open({});
     await user.click(button("เพิ่มเมนู"));
     await user.type(nameInput(), "ก");
@@ -214,6 +247,8 @@ describe("แก้ ซ่อน และลบ", () => {
     vi.spyOn(db.menus, "add").mockReturnValueOnce(new Promise<void>((resolve) => { finish = resolve; }) as never);
     await user.click(button("บันทึก"));
     expect(button("บันทึก").hasAttribute("disabled")).toBe(true);
+    expect(fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }))).toBe(false);
+    expect(screen.queryByRole("dialog", { name: "ทิ้งที่แก้ไว้ไหม" })).toBeNull();
     finish();
     await closed();
   });

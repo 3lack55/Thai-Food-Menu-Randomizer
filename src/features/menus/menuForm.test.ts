@@ -31,10 +31,13 @@ test("ส่วนผสมหนึ่งอยู่ได้กลุ่ม�
 });
 test("ของเพิ่มใหม่หรือเปลี่ยนชื่อ ต้องยืนยันส่วนผสมใหม่ ส่วนการลบหรือแก้ส่วนผสมไม่ต้อง", () => {
   const values = formValues(makeMenu({ addOns: [egg] }));
-  expect(setAddOns(values, [egg, { name: "", contains: [] }]).ingredientsKnown).toBe(false);
+  const blank = setAddOns(values, [egg, { name: "", contains: [] }]);
+  expect(blank.ingredientsKnown).toBe(true);
+  expect(setAddOns(blank, [egg, { name: "ก", contains: [] }]).ingredientsKnown).toBe(false);
   expect(setAddOns(values, [{ ...egg, name: "กุ้งทอด" }]).ingredientsKnown).toBe(false);
   expect(setAddOns(values, [{ ...egg, contains: ["egg", "milk"] }]).ingredientsKnown).toBe(true);
-  expect(setAddOns(values, []).ingredientsKnown).toBe(true);
+  const two = setAddOns({ ...values, ingredientsKnown: true }, [egg, { name: "หมูกรอบ", contains: ["pork"] }]);
+  expect(setAddOns({ ...two, ingredientsKnown: true }, [two.addOns[1]!]).ingredientsKnown).toBe(true);
 });
 test("ชื่อซ้ำไม่สนช่องว่าง ไม่นับตัวเอง และไม่นับชื่อว่าง", () => {
   const menus = [makeMenu({ id: "a", name: "ข้าวผัด" })];
