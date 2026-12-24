@@ -440,7 +440,7 @@ test("เปิดสองแท็บพร้อมกันครั้ง�
 
 การแก้เมนูจากหน้าจอในเฟส 3 และ 4 ต้องผ่านฟังก์ชันนี้เสมอ เพราะเป็นที่เดียวที่จดว่าผู้ใช้แก้ช่องไหน
 
-- [ ] **Step 1: เขียนเทสต์ที่ยังไม่ผ่าน**
+- [x] **Step 1: เขียนเทสต์ที่ยังไม่ผ่าน**
 
 ```ts
 // src/data/menus.test.ts
@@ -500,13 +500,13 @@ test("ไม่พบเมนู แจ้ง error และไม่สร้
 });
 ```
 
-- [ ] **Step 2: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/data/menus.test.ts` ต้อง FAIL เพราะไม่พบ `./menus`
+- [x] **Step 2: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/data/menus.test.ts` ต้อง FAIL เพราะไม่พบ `./menus`
 
-- [ ] **Step 3: เขียน `saveMenuEdits`** อ่านและเขียนใน transaction เดียว เทียบ array โดยไม่สนลำดับ
+- [x] **Step 3: เขียน `saveMenuEdits`** อ่านและเขียนใน transaction เดียว เทียบ array โดยไม่สนลำดับ
 
-- [ ] **Step 4: รันให้ผ่าน** คำสั่งเดิมต้อง PASS
+- [x] **Step 4: รันให้ผ่าน** คำสั่งเดิมต้อง PASS
 
-- [ ] **Step 5: Commit** `feat: track user edits on seed menus`
+- [x] **Step 5: Commit** `feat: track user edits on seed menus`
 
 ---
 
