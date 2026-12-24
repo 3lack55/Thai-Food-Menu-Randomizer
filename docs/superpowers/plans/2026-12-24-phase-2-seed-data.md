@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**สถานะ:** รอเจ้าของตรวจ ห้ามเริ่มจนกว่าจะอนุมัติทั้งแผนนี้และ [ตารางแท็ก](../../seed-menu-tags.md)
+**สถานะ:** เจ้าของอนุมัติแผนนี้และ[ตารางแท็ก](../../seed-menu-tags.md)แล้ว กำลังลงมือทำ
 
 **Goal:** เปิดแอปแล้วมีเมนูตั้งต้น 82 เมนูอยู่ในเครื่อง และการอัปเดตชุดเมนูแก้แท็กที่ผิดได้โดยไม่ทับสิ่งที่ผู้ใช้แก้
 
@@ -70,9 +70,9 @@ export function mergeSeed(existing: MenuItem | undefined, seed: SeedMenu): MenuI
 
 - Produces จาก `schemas.ts`: `menuItemSchema: z.ZodType<MenuItem>`, `seedMenuSchema: z.ZodType<SeedMenu>`
 
-- [ ] **Step 1: ติดตั้งแพ็กเกจ** `npm i dexie@^4.4.7 zod@^4.6.7` และ `npm i -D fake-indexeddb@^6.2.9`
+- [x] **Step 1: ติดตั้งแพ็กเกจ** `npm i dexie@^4.4.7 zod@^4.6.7` และ `npm i -D fake-indexeddb@^6.2.9`
 
-- [ ] **Step 2: เขียนเทสต์ที่ยังไม่ผ่าน**
+- [x] **Step 2: เขียนเทสต์ที่ยังไม่ผ่าน**
 
 ```ts
 // src/data/seed.test.ts
@@ -128,13 +128,13 @@ describe("schemas", () => {
 });
 ```
 
-- [ ] **Step 3: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/data/seed.test.ts` ต้อง FAIL เพราะไม่พบ `./schemas`
+- [x] **Step 3: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/data/seed.test.ts` ต้อง FAIL เพราะไม่พบ `./schemas`
 
-- [ ] **Step 4: เขียน `seed.ts` และ `schemas.ts`** ใช้ `z.strictObject` ทั้งเมนูและของเพิ่ม array ของค่าห้ามซ้ำ ชื่อห้ามว่างหรือมีช่องว่างหัวท้าย และ id ของเมนูตั้งต้นตรงกับ `/^seed-[a-z]+(-[a-z]+)*$/`
+- [x] **Step 4: เขียน `seed.ts` และ `schemas.ts`** ใช้ `z.strictObject` ทั้งเมนูและของเพิ่ม array ของค่าห้ามซ้ำ ชื่อห้ามว่างหรือมีช่องว่างหัวท้าย และ id ของเมนูตั้งต้นตรงกับ `/^seed-[a-z]+(-[a-z]+)*$/`
 
-- [ ] **Step 5: รันให้ผ่าน** คำสั่งเดิมต้อง PASS และ `npm run typecheck` ต้องผ่าน
+- [x] **Step 5: รันให้ผ่าน** คำสั่งเดิมต้อง PASS และ `npm run typecheck` ต้องผ่าน
 
-- [ ] **Step 6: Commit** `feat: add menu schemas and seed merge rule`
+- [x] **Step 6: Commit** `feat: add menu schemas and seed merge rule`
 
 ---
 
