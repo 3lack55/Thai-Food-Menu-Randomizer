@@ -1,11 +1,11 @@
 // src/domain/label.test.ts
 import { expect, test } from "vitest";
 import {
-  buildLabel, CATEGORY_LABELS, hazardLabel, INGREDIENT_LABELS, PRICE_LABELS, PROTEIN_LABELS, SOURCE_LABELS, SPICE_LABELS,
-  warningTexts,
+  buildLabel, CATEGORY_LABELS, customAllergyNote, hazardLabel, INGREDIENT_LABELS, optionLabels, PRICE_LABELS, PROTEIN_LABELS,
+  reasonText, SOURCE_LABELS, SPICE_LABELS, warningTexts,
 } from "./label";
 import type { PickResult } from "./pick";
-import { makeMenu } from "./testFixtures";
+import { allergy, dislike, makeMenu, reason } from "./testFixtures";
 
 const result = (overrides: Partial<PickResult>): PickResult => ({
   menuId: "menu", protein: null, spice: null, addOn: null, warnings: [], ...overrides,
@@ -69,4 +69,31 @@ test("คำเตือนในผลลัพธ์ รวมคำที่�
       { kind: "confirmed", hazard: "fish" }, { kind: "confirmed", hazard: "protein:fish" }, { kind: "confirmed", hazard: "custom:c1" },
     ], { c1: "ผักชี" }),
   ).toEqual(["ถามร้านก่อนสั่ง: มีถั่วลิสงหรือกุ้งไหม ขอไม่ใส่ได้หรือเปล่า", "คุณยืนยันว่ากินได้: ปลา, ผักชี"]);
+});
+
+test("ยืนยันเมนูที่ยังไม่ระบุส่วนผสม ใช้ประโยคแยกจากส่วนผสมที่มีแน่", () => {
+  expect(
+    warningTexts([
+      { kind: "confirmed", hazard: "unverified:shrimp" }, { kind: "confirmed", hazard: "unverified:custom:c1" },
+      { kind: "confirmed", hazard: "shrimp_paste" },
+    ], { c1: "ผักชี" }),
+  ).toEqual(["คุณยืนยันว่ากินได้: กะปิ", "ยังไม่ระบุส่วนผสม อาจมีกุ้งหรือผักชี แต่คุณยืนยันว่ากินได้"]);
+});
+test("เหตุผลที่ตัดบอกทั้งความแน่นอนและระดับ", () => {
+  expect(reasonText(reason("shrimp_paste"))).toBe("มีกะปิ (แพ้)");
+  expect(reasonText(reason("peanut", { certain: false }))).toBe("บางร้านใส่ถั่วลิสง (แพ้)");
+  expect(reasonText(reason("protein:pork", { level: "dislike" }))).toBe("มีหมู (ไม่ชอบ)");
+  expect(reasonText(reason("custom:c1"), { c1: "ผักชี" })).toBe("มีผักชี (แพ้)");
+  expect(reasonText(reason("unverified:shrimp"))).toBe("อาจมีกุ้ง (ยังไม่ระบุส่วนผสม)");
+});
+test("รายละเอียดในผลไม่รวมชื่อเมนู", () => {
+  expect(optionLabels(kaprao, result({ protein: "chicken", spice: 2, addOn: { name: "ไข่ดาว", contains: ["egg"] } }))).toEqual(["ไก่", "เผ็ดกลาง", "ไข่ดาว"]);
+  expect(optionLabels(makeMenu(), result({ protein: "none", spice: 0 }))).toEqual([]);
+});
+test("เตือนสิ่งที่พิมพ์เองเฉพาะระดับแพ้", () => {
+  const custom = (customId: string) => ({ target: { kind: "custom" as const, customId } });
+  const names = { c1: "ผักชี", c2: "โหระพา" };
+  expect(customAllergyNote([allergy("peanut"), { ...dislike("peanut"), ...custom("c1") }], names)).toBeNull();
+  expect(customAllergyNote([allergy("peanut", custom("c1")), allergy("peanut", custom("c2"))], names))
+    .toBe("แอปยังไม่รู้ว่าเมนูไหนมีผักชีหรือโหระพา จะตัดเฉพาะเมนูที่คุณติดแท็กเอง");
 });

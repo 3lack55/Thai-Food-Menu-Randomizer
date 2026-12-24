@@ -8,6 +8,7 @@ export const MAIN_INGREDIENTS = [
 export const SEASONINGS = [
   "shrimp_paste", "fish_sauce", "fermented_fish", "oyster_sauce", "soy_sauce",
 ] as const;
+export const THEMES = ["pandan", "taro", "pink", "tea"] as const;
 
 export type MenuItem = {
   id: string; // เมนูตั้งต้นใช้ id คงที่ เช่น "seed-pad-kaprao"
@@ -52,7 +53,9 @@ export type Settings = {
   shakeEnabled: boolean;
   onboarded: boolean; // เคยผ่านหรือข้ามหน้าถามครั้งแรกแล้ว
   seedVersion: number;
+  theme: Theme; // สีของแอป
 };
+export type Theme = (typeof THEMES)[number];
 
 export type Protein = (typeof PROTEINS)[number];
 export type MainIngredient = (typeof MAIN_INGREDIENTS)[number];

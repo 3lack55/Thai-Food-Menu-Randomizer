@@ -44,3 +44,8 @@ export function confirmSafe(db: AppDatabase, id: string, reasons: CutReason[]): 
     return { confirmedSafe: [...confirmedSafe, ...added] };
   });
 }
+
+// ล้างทุกเหตุผลของเมนูนั้น เมนูจึงกลับไปถูกตัดตามรายการไม่กินปัจจุบัน
+export function undoConfirmedSafe(db: AppDatabase, id: string): Promise<void> {
+  return updateMenu(db, id, () => ({ confirmedSafe: [] }));
+}

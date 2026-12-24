@@ -15,6 +15,7 @@ export const DEFAULT_SETTINGS: Settings = {
   shakeEnabled: true,
   onboarded: false,
   seedVersion: 0,
+  theme: "pandan",
 };
 
 export class AppDatabase extends Dexie {

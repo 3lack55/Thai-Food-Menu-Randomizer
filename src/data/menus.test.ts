@@ -3,7 +3,7 @@ import "fake-indexeddb/auto";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { makeMenu, reason } from "../domain/testFixtures";
 import { AppDatabase } from "./db";
-import { confirmSafe, saveMenuEdits } from "./menus";
+import { confirmSafe, saveMenuEdits, undoConfirmedSafe } from "./menus";
 
 let db: AppDatabase;
 const egg = { name: "ไข่ดาว", contains: ["egg" as const] };
@@ -66,4 +66,12 @@ test("ยืนยันว่ากินได้ สะสมไม่ซ้�
   await saveMenuEdits(db, "seed-a", { confirmedSafe: [] });
   expect(await db.menus.get("seed-a")).toEqual(menu);
   await expect(confirmSafe(db, "missing", [reason("peanut")])).rejects.toThrow("missing");
+});
+
+test("ยกเลิกการยืนยันล้างทุกเหตุผลของเมนูนั้น และไม่นับว่าแก้เมนู", async () => {
+  await db.menus.add({ ...menu, id: "seed-b", confirmedSafe: [reason("fish")] });
+  await confirmSafe(db, "seed-a", [reason("peanut"), reason("shrimp")]);
+  await undoConfirmedSafe(db, "seed-a");
+  expect(await db.menus.get("seed-a")).toEqual(menu);
+  expect((await db.menus.get("seed-b"))?.confirmedSafe).toEqual([reason("fish")]);
 });
