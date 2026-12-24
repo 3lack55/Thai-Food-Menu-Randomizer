@@ -63,7 +63,7 @@
 
 - [x] **Step 2: สร้าง `.gitignore`** มี `node_modules`, `dist`, `coverage`, `playwright-report`, `test-results`, `.env*`, `*.local`, `.claude/settings.local.json`
 
-- [ ] **Step 3: สร้าง `package.json` และติดตั้งแพ็กเกจ**
+- [x] **Step 3: สร้าง `package.json` และติดตั้งแพ็กเกจ**
 
 ```json
 {
@@ -86,7 +86,7 @@ npm i react@^19.3.1 react-dom@^19.3.1
 npm i -D vite@^8.4.6 @vitejs/plugin-react@^6.4.0 vitest@^5.1.2 "typescript@~6.0.3" eslint@^10.17.0 @eslint/js@^10.0.1 typescript-eslint@^8.77.0 eslint-plugin-react-hooks@^7.1.1 globals@^17.15.1 @types/react@^19.3.4 @types/react-dom@^19.3.0 @types/node@^24.19.5
 ```
 
-- [ ] **Step 4: สร้างไฟล์ตั้งค่า** ชุดนี้ทดลองรันครบทุกคำสั่งแล้วบน Node 24.13
+- [x] **Step 4: สร้างไฟล์ตั้งค่า** ชุดนี้ทดลองรันครบทุกคำสั่งแล้วบน Node 24.13
 
 `tsconfig.json`
 
@@ -142,11 +142,11 @@ export default defineConfig([
 ]);
 ```
 
-- [ ] **Step 5: สร้างหน้าเปล่า** `index.html` ใช้ `lang="th"`, viewport `width=device-width, initial-scale=1` และ title "สุ่มเมนูอาหารไทย" ส่วน `src/App.tsx` export `App()` ที่แสดง `<h1>สุ่มเมนูอาหารไทย</h1>` และ `src/main.tsx` render ลง `#root` ใน `StrictMode`
+- [x] **Step 5: สร้างหน้าเปล่า** `index.html` ใช้ `lang="th"`, viewport `width=device-width, initial-scale=1` และ title "สุ่มเมนูอาหารไทย" ส่วน `src/App.tsx` export `App()` ที่แสดง `<h1>สุ่มเมนูอาหารไทย</h1>` และ `src/main.tsx` render ลง `#root` ใน `StrictMode`
 
-- [ ] **Step 6: ตรวจ** รัน `npm run lint`, `npm test`, `npm run build` ต้องจบด้วย exit 0 ทุกคำสั่ง แล้วรัน `npm run dev` เปิดหน้าเว็บต้องเห็น "สุ่มเมนูอาหารไทย"
+- [x] **Step 6: ตรวจ** รัน `npm run lint`, `npm test`, `npm run build` ต้องจบด้วย exit 0 ทุกคำสั่ง แล้วรัน `npm run dev` เปิดหน้าเว็บต้องเห็น "สุ่มเมนูอาหารไทย"
 
-- [ ] **Step 7: Commit** ไฟล์ข้างต้นด้วยข้อความ `chore: scaffold project`
+- [x] **Step 7: Commit** ไฟล์ข้างต้นด้วยข้อความ `chore: scaffold project`
 
 ---
 
