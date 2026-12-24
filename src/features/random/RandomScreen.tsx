@@ -25,6 +25,7 @@ export type RandomScreenProps = {
   onSession: (update: (session: Session) => Session) => void;
   rng: Rng;
   now: () => number;
+  onManage: (tab: "menus") => void;
 };
 
 const EMPTY_TEXTS = {
@@ -33,7 +34,7 @@ const EMPTY_TEXTS = {
   filters: "ไม่มีเมนูที่ตรงกับตัวกรอง",
 };
 
-export function RandomScreen({ db, snapshot, session: stored, onSession, rng, now }: RandomScreenProps) {
+export function RandomScreen({ db, snapshot, session: stored, onSession, rng, now, onManage }: RandomScreenProps) {
   const [sheet, setSheet] = useState<"scope" | "picker" | "cut" | "exclusions" | null>(null);
   const scopeButton = useRef<HTMLButtonElement>(null);
   const save = useSave();
@@ -164,7 +165,12 @@ export function RandomScreen({ db, snapshot, session: stored, onSession, rng, no
             ดูเมนูที่ถูกตัด
           </button>
         )}
-        {empty === "scope" && scope.kind !== "picked" && (
+        {empty === "scope" && scope.kind === "all" && (
+          <button type="button" className="primary" onClick={() => onManage("menus")}>
+            ไปที่เมนู
+          </button>
+        )}
+        {empty === "scope" && scope.kind === "collection" && (
           <button type="button" className="primary" onClick={() => setSheet("scope")}>
             เปลี่ยนขอบเขต
           </button>

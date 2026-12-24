@@ -35,6 +35,23 @@ export function RandomIcon() {
   );
 }
 
+export function MenusIcon() {
+  return (
+    <Icon>
+      <path d="M3.500 12h17a8.500 8 0 0 1-17 0Z" />
+      <path d="M9 3.500q-1.500 2 0 4M14 3.500q-1.500 2 0 4" />
+    </Icon>
+  );
+}
+
+export function HeartIcon() {
+  return (
+    <Icon>
+      <path d="M12 20s-8-4.800-8-10.500A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.500C20 15.200 12 20 12 20Z" />
+    </Icon>
+  );
+}
+
 export function SettingsIcon() {
   return (
     <Icon>
