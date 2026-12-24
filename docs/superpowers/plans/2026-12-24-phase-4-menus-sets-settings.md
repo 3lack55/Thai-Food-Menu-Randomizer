@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**สถานะ:** เจ้าของอนุมัติแล้ว กำลังทำ
+**สถานะ:** เจ้าของอนุมัติแล้ว ทำเสร็จแล้ว
 
 **Goal:** ผู้ใช้ตั้งสิ่งที่แพ้หรือไม่ชอบ จัดการเมนูและชุด ดูและลบประวัติ และสำรองข้อมูลได้เองจากหน้าจอ
 
@@ -371,15 +371,15 @@ git commit -m "feat: back up and restore data as a file"
 **Files:**
 - Modify: `docs/thai-menu-randomizer-plan.md`, แผนนี้
 
-- [ ] **Step 1: เปิด `npm run build` แล้ว `npx vite preview` ใน Chrome** ตรวจทีละข้อ
+- [x] **Step 1: เปิด `npm run build` แล้ว `npx vite preview` ใน Chrome** ตรวจทีละข้อ
   - จอ 360 × 640 และ 390 × 844: ไม่มีอะไรล้นด้านข้างในทุกหน้าและทุกแผ่น และทุกปุ่มไม่เล็กกว่า 44 × 44 px
   - หน้าตาตรงกับ `screens.png` ทั้งธีมสว่างและมืด
   - แก้ฟอร์มค้างไว้แล้วกด Escape: ถามก่อนทิ้ง กดยกเลิกแล้วฟอร์มยังอยู่
   - บันทึกไฟล์สำรองจริง ล้างข้อมูลในฐานข้อมูล แล้วกู้คืนจากไฟล์นั้นได้ครบ
   - ฐานข้อมูลที่สร้างจากเฟส 3 เปิดต่อได้ เจอหน้าถามครั้งแรกหนึ่งครั้ง และประวัติเดิมยังอยู่
   - Network ไม่มีคำขอไปเว็บอื่น และ Console ไม่มี error
-- [ ] **Step 2: ติ๊กรายการเฟส 4 ในแผนหลักเฉพาะข้อที่ตรวจแล้วจริง** และเปลี่ยนสถานะของแผนนี้เป็นเสร็จ
-- [ ] **Step 3: commit** ห้าม push ให้ผู้ตรวจ push หลังตรวจผ่าน
+- [x] **Step 2: ติ๊กรายการเฟส 4 ในแผนหลักเฉพาะข้อที่ตรวจแล้วจริง** และเปลี่ยนสถานะของแผนนี้เป็นเสร็จ
+- [x] **Step 3: commit** ห้าม push ให้ผู้ตรวจ push หลังตรวจผ่าน
 
 ```bash
 git add docs
