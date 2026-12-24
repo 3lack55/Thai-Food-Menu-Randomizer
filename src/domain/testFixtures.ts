@@ -1,3 +1,4 @@
+import { NO_FILTERS, type PickInput } from "./pick";
 import type { MenuItem, Rng } from "./types";
 
 export function makeMenu(overrides: Partial<MenuItem> = {}): MenuItem {
@@ -30,5 +31,18 @@ export function seededRng(seed: number): Rng {
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function makeInput(overrides: Partial<PickInput> = {}): PickInput {
+  return {
+    menus: [],
+    scope: { kind: "all" },
+    exclusions: [],
+    filters: NO_FILTERS,
+    history: [],
+    restDays: 3,
+    shownMenuIds: [],
+    ...overrides,
   };
 }

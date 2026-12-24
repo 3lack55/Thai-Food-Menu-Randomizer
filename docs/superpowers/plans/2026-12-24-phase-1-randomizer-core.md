@@ -408,9 +408,9 @@ export type Pool = {
 export function buildPool(input: PickInput, now: number): Pool;
 ```
 
-- [ ] **Step 1: เพิ่มตัวช่วยใน `testFixtures.ts`** `makeInput(overrides?: Partial<PickInput>): PickInput` ค่าเริ่มต้นคือ `menus: []`, `scope: { kind: "all" }`, `filters: NO_FILTERS`, `restDays: 3` และ array ว่างในช่องที่เหลือ
+- [x] **Step 1: เพิ่มตัวช่วยใน `testFixtures.ts`** `makeInput(overrides?: Partial<PickInput>): PickInput` ค่าเริ่มต้นคือ `menus: []`, `scope: { kind: "all" }`, `filters: NO_FILTERS`, `restDays: 3` และ array ว่างในช่องที่เหลือ
 
-- [ ] **Step 2: เขียนเทสต์ที่ยังไม่ผ่าน**
+- [x] **Step 2: เขียนเทสต์ที่ยังไม่ผ่าน**
 
 ```ts
 // src/domain/pool.test.ts
@@ -498,13 +498,13 @@ describe("จำนวนและสาเหตุที่หมด", () => {
 });
 ```
 
-- [ ] **Step 3: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/domain/pool.test.ts` ต้อง FAIL เพราะไม่พบ `./pick`
+- [x] **Step 3: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/domain/pool.test.ts` ต้อง FAIL เพราะไม่พบ `./pick`
 
-- [ ] **Step 4: เขียน `buildPool`** ตามลำดับข้อ 1–5 ในกติกาการสุ่ม คงลำดับเมนูตาม `menus`
+- [x] **Step 4: เขียน `buildPool`** ตามลำดับข้อ 1–5 ในกติกาการสุ่ม คงลำดับเมนูตาม `menus`
 
-- [ ] **Step 5: รันให้ผ่าน** คำสั่งเดิมต้อง PASS
+- [x] **Step 5: รันให้ผ่าน** คำสั่งเดิมต้อง PASS
 
-- [ ] **Step 6: Commit** `feat: add staged menu pool`
+- [x] **Step 6: Commit** `feat: add staged menu pool`
 
 ---
 
