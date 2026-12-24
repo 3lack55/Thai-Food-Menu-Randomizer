@@ -337,7 +337,7 @@ export class AppDatabase extends Dexie {
 export function prepareDatabase(db: AppDatabase, seedMenus?: SeedMenu[], seedVersion?: number): Promise<void>;
 ```
 
-- [ ] **Step 1: เขียนเทสต์ที่ยังไม่ผ่าน**
+- [x] **Step 1: เขียนเทสต์ที่ยังไม่ผ่าน**
 
 ```ts
 // src/data/db.test.ts
@@ -418,13 +418,13 @@ test("เปิดสองแท็บพร้อมกันครั้ง�
 });
 ```
 
-- [ ] **Step 2: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/data/db.test.ts` ต้อง FAIL เพราะไม่พบ `./db`
+- [x] **Step 2: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/data/db.test.ts` ต้อง FAIL เพราะไม่พบ `./db`
 
-- [ ] **Step 3: เขียน `db.ts`** ใช้ schema เวอร์ชัน 1: `menus: "id"`, `collections: "id"`, `history: "id, menuId, eatenAt"`, `customIngredients: "id"`, `settings: "key"` ให้ `prepareDatabase` ทำทุกอย่างใน transaction `rw` เดียว หยุดเมื่อ `seedVersion` ในเครื่องใหม่กว่าของแอป นอกนั้นรวมชุดตั้งต้นทุกครั้งแม้เลขเวอร์ชันเท่าเดิม
+- [x] **Step 3: เขียน `db.ts`** ใช้ schema เวอร์ชัน 1: `menus: "id"`, `collections: "id"`, `history: "id, menuId, eatenAt"`, `customIngredients: "id"`, `settings: "key"` ให้ `prepareDatabase` ทำทุกอย่างใน transaction `rw` เดียว หยุดเมื่อ `seedVersion` ในเครื่องใหม่กว่าของแอป นอกนั้นรวมชุดตั้งต้นทุกครั้งแม้เลขเวอร์ชันเท่าเดิม
 
-- [ ] **Step 4: รันให้ผ่าน** คำสั่งเดิมต้อง PASS
+- [x] **Step 4: รันให้ผ่าน** คำสั่งเดิมต้อง PASS
 
-- [ ] **Step 5: Commit** `feat: add local database and seeding`
+- [x] **Step 5: Commit** `feat: add local database and seeding`
 
 ---
 
