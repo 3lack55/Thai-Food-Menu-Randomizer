@@ -1,5 +1,5 @@
 import type { PickResult } from "./pick";
-import type { MenuItem, Protein, SpiceLevel } from "./types";
+import type { Category, Ingredient, MenuItem, Price, Protein, Source, SpiceLevel } from "./types";
 
 export const PROTEIN_LABELS: Record<Protein, string> = {
   pork: "หมู",
@@ -21,6 +21,18 @@ export const SPICE_LABELS: Record<SpiceLevel, string> = {
   2: "เผ็ดกลาง",
   3: "เผ็ดมาก",
 };
+
+export const INGREDIENT_LABELS: Record<Ingredient, string> = {
+  pork: "หมู", chicken: "ไก่", beef: "เนื้อวัว", duck: "เป็ด", fish: "ปลา", shrimp: "กุ้ง", crab: "ปู", mollusc: "หอย",
+  squid: "ปลาหมึก", egg: "ไข่", milk: "นม", peanut: "ถั่วลิสง", tree_nut: "ถั่วเปลือกแข็ง", soy: "ถั่วเหลือง",
+  wheat: "แป้งสาลี", sesame: "งา", shrimp_paste: "กะปิ", fish_sauce: "น้ำปลา", fermented_fish: "ปลาร้า",
+  oyster_sauce: "ซอสหอยนางรม", soy_sauce: "ซีอิ๊ว",
+};
+export const CATEGORY_LABELS: Record<Category, string> = {
+  rice: "ข้าวจานเดียว", noodle: "เส้น", curry: "แกงและต้ม", stirfry: "ผัดและทอด", salad: "ยำและอีสาน", dip: "น้ำพริกและหลน",
+};
+export const PRICE_LABELS: Record<Price, string> = { 1: "ถูก", 2: "กลาง", 3: "แพง" };
+export const SOURCE_LABELS: Record<Source, string> = { cook: "ทำเอง", buy: "ซื้อ" };
 
 export function buildLabel(menu: MenuItem, result: PickResult): string {
   const parts = [menu.name];

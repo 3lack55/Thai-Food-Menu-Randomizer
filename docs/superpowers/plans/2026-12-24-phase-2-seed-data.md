@@ -149,7 +149,7 @@ describe("schemas", () => {
 - Consumes: `SeedMenu`, `mergeSeed`, `seedMenuSchema`, `applyExclusions`
 - Produces: `SEED_VERSION = 1` และ `SEED_MENUS: SeedMenu[]` จาก `seedMenus.ts`, `renderTagDocument(seedMenus: SeedMenu[]): string` จาก `tagDocument.ts`
 
-- [ ] **Step 1: เพิ่มคำไทยใน `label.ts`** พร้อมเทสต์ `toEqual` ใน `label.test.ts` แบบเดียวกับ `PROTEIN_LABELS`
+- [x] **Step 1: เพิ่มคำไทยใน `label.ts`** พร้อมเทสต์ `toEqual` ใน `label.test.ts` แบบเดียวกับ `PROTEIN_LABELS`
 
 ```ts
 export const INGREDIENT_LABELS: Record<Ingredient, string> = {
@@ -165,7 +165,7 @@ export const PRICE_LABELS: Record<Price, string> = { 1: "ถูก", 2: "กล�
 export const SOURCE_LABELS: Record<Source, string> = { cook: "ทำเอง", buy: "ซื้อ" };
 ```
 
-- [ ] **Step 2: เขียน `tagDocument.ts` ตามนี้ทุกบรรทัด** เพราะผลลัพธ์ต้องตรงกับไฟล์ที่เจ้าของตรวจ
+- [x] **Step 2: เขียน `tagDocument.ts` ตามนี้ทุกบรรทัด** เพราะผลลัพธ์ต้องตรงกับไฟล์ที่เจ้าของตรวจ
 
 ```ts
 import { applyExclusions } from "../domain/exclusions";
@@ -250,7 +250,7 @@ export function renderTagDocument(seedMenus: SeedMenu[]): string {
 }
 ```
 
-- [ ] **Step 3: เขียนเทสต์ที่ยังไม่ผ่าน**
+- [x] **Step 3: เขียนเทสต์ที่ยังไม่ผ่าน**
 
 ```ts
 // src/data/seedMenus.test.ts
@@ -302,13 +302,13 @@ describe("เมนูตั้งต้น", () => {
 });
 ```
 
-- [ ] **Step 4: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/data/seedMenus.test.ts` ต้อง FAIL เพราะไม่พบ `./seedMenus`
+- [x] **Step 4: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/data/seedMenus.test.ts` ต้อง FAIL เพราะไม่พบ `./seedMenus`
 
-- [ ] **Step 5: เขียน `seedMenus.ts`** ให้ตรงกับตาราง "ดูตามเมนู" ใน `docs/seed-menu-tags.md` ทั้งลำดับเมนูและลำดับค่าในแต่ละช่อง จะแปลงด้วยสคริปต์ชั่วคราวนอก repo ก็ได้ ของเพิ่มที่ใช้ซ้ำให้ประกาศครั้งเดียวแล้วอ้างถึง
+- [x] **Step 5: เขียน `seedMenus.ts`** ให้ตรงกับตาราง "ดูตามเมนู" ใน `docs/seed-menu-tags.md` ทั้งลำดับเมนูและลำดับค่าในแต่ละช่อง จะแปลงด้วยสคริปต์ชั่วคราวนอก repo ก็ได้ ของเพิ่มที่ใช้ซ้ำให้ประกาศครั้งเดียวแล้วอ้างถึง
 
-- [ ] **Step 6: รันให้ผ่าน** `npx vitest run src/data/seedMenus.test.ts src/domain/label.test.ts` ต้อง PASS
+- [x] **Step 6: รันให้ผ่าน** `npx vitest run src/data/seedMenus.test.ts src/domain/label.test.ts` ต้อง PASS
 
-- [ ] **Step 7: Commit** `feat: add 82 seed menus`
+- [x] **Step 7: Commit** `feat: add 82 seed menus`
 
 ---
 

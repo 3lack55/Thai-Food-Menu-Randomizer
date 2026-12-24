@@ -1,6 +1,8 @@
 // src/domain/label.test.ts
 import { expect, test } from "vitest";
-import { buildLabel, PROTEIN_LABELS, SPICE_LABELS } from "./label";
+import {
+  buildLabel, CATEGORY_LABELS, INGREDIENT_LABELS, PRICE_LABELS, PROTEIN_LABELS, SOURCE_LABELS, SPICE_LABELS,
+} from "./label";
 import type { PickResult } from "./pick";
 import { makeMenu } from "./testFixtures";
 
@@ -17,6 +19,19 @@ test("คำที่ใช้บนหน้าจอ", () => {
     shrimp: "กุ้ง", squid: "ปลาหมึก", tofu: "เต้าหู้", egg: "ไข่", none: "ไม่ใส่เนื้อ",
   });
   expect(SPICE_LABELS).toEqual({ 0: "ไม่เผ็ด", 1: "เผ็ดน้อย", 2: "เผ็ดกลาง", 3: "เผ็ดมาก" });
+});
+test("คำของส่วนผสม ประเภท งบ และที่มา", () => {
+  expect(INGREDIENT_LABELS).toEqual({
+    pork: "หมู", chicken: "ไก่", beef: "เนื้อวัว", duck: "เป็ด", fish: "ปลา", shrimp: "กุ้ง", crab: "ปู", mollusc: "หอย",
+    squid: "ปลาหมึก", egg: "ไข่", milk: "นม", peanut: "ถั่วลิสง", tree_nut: "ถั่วเปลือกแข็ง", soy: "ถั่วเหลือง",
+    wheat: "แป้งสาลี", sesame: "งา", shrimp_paste: "กะปิ", fish_sauce: "น้ำปลา", fermented_fish: "ปลาร้า",
+    oyster_sauce: "ซอสหอยนางรม", soy_sauce: "ซีอิ๊ว",
+  });
+  expect(CATEGORY_LABELS).toEqual({
+    rice: "ข้าวจานเดียว", noodle: "เส้น", curry: "แกงและต้ม", stirfry: "ผัดและทอด", salad: "ยำและอีสาน", dip: "น้ำพริกและหลน",
+  });
+  expect(PRICE_LABELS).toEqual({ 1: "ถูก", 2: "กลาง", 3: "แพง" });
+  expect(SOURCE_LABELS).toEqual({ cook: "ทำเอง", buy: "ซื้อ" });
 });
 test("แสดงครบทุกส่วนตามลำดับ", () => {
   const addOn = { name: "ไข่ดาว", contains: ["egg" as const] };
