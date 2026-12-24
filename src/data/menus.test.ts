@@ -2,8 +2,8 @@
 import "fake-indexeddb/auto";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { makeMenu, reason } from "../domain/testFixtures";
-import { AppDatabase } from "./db";
-import { confirmSafe, saveMenuEdits, undoConfirmedSafe } from "./menus";
+import { AppDatabase, DEFAULT_SETTINGS } from "./db";
+import { addMenu, confirmSafe, deleteMenu, saveMenuEdits, undoConfirmedSafe } from "./menus";
 
 let db: AppDatabase;
 const egg = { name: "ไข่ดาว", contains: ["egg" as const] };
@@ -74,4 +74,36 @@ test("ยกเลิกการยืนยันล้างทุกเห�
   await undoConfirmedSafe(db, "seed-a");
   expect(await db.menus.get("seed-a")).toEqual(menu);
   expect((await db.menus.get("seed-b"))?.confirmedSafe).toEqual([reason("fish")]);
+});
+
+test("เพิ่มเมนูเป็นของผู้ใช้ และชื่อซ้ำได้เพราะแค่เตือน", async () => {
+  const { name, category, proteinOptions, spiceOptions, addOns, contains, mayContain, price, sources } = menu;
+  const draft = {
+    name, category, proteinOptions, spiceOptions, addOns, contains, mayContain, price, sources,
+    customContains: ["c1"], ingredientsKnown: false, hidden: false,
+  };
+  await addMenu(db, draft);
+  await addMenu(db, draft);
+  const added = (await db.menus.toArray()).filter(({ origin }) => origin === "user");
+  expect(added).toHaveLength(2);
+  expect(added[0]).toMatchObject({ ...draft, favorite: false, editedFields: [], confirmedSafe: [] });
+});
+
+test("ลบเมนูที่เพิ่มเอง หายจากชุดและที่ติ๊กไว้ แต่ประวัติยังอยู่", async () => {
+  await db.menus.add(makeMenu({ id: "mine", origin: "user" }));
+  await db.collections.bulkAdd([{ id: "1", name: "มี", menuIds: ["mine", "seed-a"] }, { id: "2", name: "ไม่มี", menuIds: ["seed-a"] }]);
+  await db.history.add({ id: "h", menuId: "mine", eatenAt: 1, label: "ของฉัน" });
+  await db.settings.add({ ...DEFAULT_SETTINGS, pickedMenuIds: ["seed-a", "mine"], key: "settings" });
+  await deleteMenu(db, "mine");
+  expect(await db.menus.get("mine")).toBeUndefined();
+  expect((await db.collections.toArray()).map(({ menuIds }) => menuIds)).toEqual([["seed-a"], ["seed-a"]]);
+  expect((await db.settings.get("settings"))?.pickedMenuIds).toEqual(["seed-a"]);
+  expect(await db.history.count()).toBe(1);
+});
+
+test("ลบเมนูตั้งต้นไม่ได้ และไม่แตะชุด", async () => {
+  await db.collections.add({ id: "1", name: "มี", menuIds: ["seed-a"] });
+  await expect(deleteMenu(db, "seed-a")).rejects.toThrow("seed-a");
+  expect(await db.menus.count()).toBe(1);
+  expect((await db.collections.get("1"))?.menuIds).toEqual(["seed-a"]);
 });

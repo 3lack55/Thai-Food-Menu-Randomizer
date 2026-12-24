@@ -7,6 +7,8 @@ export type MenuEdits = Partial<
   Pick<MenuItem, SeedField | "customContains" | "confirmedSafe" | "ingredientsKnown" | "favorite" | "hidden">
 >;
 
+export type MenuDraft = Pick<MenuItem, SeedField | "customContains" | "ingredientsKnown" | "hidden">;
+
 // ฟอร์มอาจส่งค่าเดิมกลับมาคนละลำดับ จึงเรียง array ทุกชั้นก่อนเทียบ
 function canonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonical).sort().join()}]`;
@@ -48,4 +50,26 @@ export function confirmSafe(db: AppDatabase, id: string, reasons: CutReason[]): 
 // ล้างทุกเหตุผลของเมนูนั้น เมนูจึงกลับไปถูกตัดตามรายการไม่กินปัจจุบัน
 export function undoConfirmedSafe(db: AppDatabase, id: string): Promise<void> {
   return updateMenu(db, id, () => ({ confirmedSafe: [] }));
+}
+
+export async function addMenu(db: AppDatabase, draft: MenuDraft): Promise<void> {
+  await db.menus.add({
+    ...draft, id: crypto.randomUUID(), origin: "user", editedFields: [], confirmedSafe: [], favorite: false,
+  });
+}
+
+// ลบได้เฉพาะเมนูที่เพิ่มเอง เมนูตั้งต้นจะกลับมาตอนเปิดแอปครั้งหน้าอยู่ดี จึงให้ซ่อนแทน
+// ประวัติเก็บชื่อเป็นข้อความไว้แล้ว จึงไม่ต้องแตะ
+export function deleteMenu(db: AppDatabase, id: string): Promise<void> {
+  return db.transaction("rw", db.menus, db.collections, db.settings, async () => {
+    const menu = await db.menus.get(id);
+    if (menu?.origin !== "user") throw new Error(`ลบเมนู ${id} ไม่ได้`);
+    const without = (ids: string[]) => ids.filter((other) => other !== id);
+    await db.menus.delete(id);
+    await db.collections.toCollection().modify((collection) => {
+      collection.menuIds = without(collection.menuIds);
+    });
+    const settings = await db.settings.get("settings");
+    if (settings) await db.settings.put({ ...settings, pickedMenuIds: without(settings.pickedMenuIds) });
+  });
 }

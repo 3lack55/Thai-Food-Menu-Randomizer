@@ -4,7 +4,7 @@ import { CaretIcon } from "../../components/icons";
 import { PRICE_LABELS, PROTEIN_LABELS, SOURCE_LABELS, SPICE_LABELS } from "../../domain/label";
 import type { Filters } from "../../domain/pick";
 import { PROTEINS } from "../../domain/types";
-import { toggled } from "./toggled";
+import { toggled } from "../../domain/toggled";
 
 // ประเภทมีปุ่มพร้อมภาพอยู่บนหน้าแล้ว ที่นี่จึงเหลือ 4 กลุ่ม
 type GroupKey = Exclude<keyof Filters, "categories">;

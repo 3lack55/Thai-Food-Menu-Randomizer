@@ -5,7 +5,7 @@ import { CaretIcon } from "../../components/icons";
 import type { AppDatabase } from "../../data/db";
 import { confirmSafe, undoConfirmedSafe } from "../../data/menus";
 import { recordMeal, saveSettings, type Snapshot } from "../../data/snapshot";
-import { buildLabel } from "../../domain/label";
+import { buildLabel, CATEGORY_SHORT_LABELS } from "../../domain/label";
 import { NO_FILTERS, type Filters } from "../../domain/pick";
 import type { Category, Rng } from "../../domain/types";
 import { CutMenusSheet } from "./CutMenusSheet";
@@ -14,7 +14,7 @@ import { MenuPickerSheet } from "./MenuPickerSheet";
 import { ResultView } from "./ResultView";
 import { ScopeSheet } from "./ScopeSheet";
 import { activeSession, currentMenu, poolOf, restart, setFilters, setScope, spinSession, type Session } from "./session";
-import { toggled } from "./toggled";
+import { toggled } from "../../domain/toggled";
 
 export type RandomScreenProps = {
   db: AppDatabase;
@@ -24,11 +24,6 @@ export type RandomScreenProps = {
   rng: Rng;
   now: () => number;
 };
-
-// ชื่อสั้นกว่า CATEGORY_LABELS เพราะต้องเรียง 6 ปุ่มในจอกว้าง 360 px
-const CATEGORY_BUTTONS: [Category, string][] = [
-  ["rice", "ข้าว"], ["noodle", "เส้น"], ["curry", "แกง ต้ม"], ["stirfry", "ผัด ทอด"], ["salad", "ยำ อีสาน"], ["dip", "น้ำพริก"],
-];
 
 const EMPTY_TEXTS = {
   scope: "ยังไม่มีเมนูให้สุ่ม",
@@ -47,8 +42,8 @@ export function RandomScreen({ db, snapshot, session: stored, onSession, rng, no
 
   if (menu && result) {
     const accept = async () => {
-      await recordMeal(db, { menuId: menu.id, eatenAt: now(), label: buildLabel(menu, result) });
-      onSession((current) => ({ ...current, accepted: true }));
+      const mealId = await recordMeal(db, { menuId: menu.id, eatenAt: now(), label: buildLabel(menu, result) });
+      onSession((current) => ({ ...current, mealId }));
     };
     return (
       <ResultView
@@ -98,7 +93,7 @@ export function RandomScreen({ db, snapshot, session: stored, onSession, rng, no
         </button>
       </div>
       <div className="categories" role="group" aria-label="ประเภท">
-        {CATEGORY_BUTTONS.map(([category, label]) => (
+        {(Object.keys(CATEGORY_SHORT_LABELS) as Category[]).map((category) => (
           <button
             key={category}
             type="button"
@@ -108,7 +103,7 @@ export function RandomScreen({ db, snapshot, session: stored, onSession, rng, no
             <span className="category-art">
               <FoodArt category={category} />
             </span>
-            {label}
+            {CATEGORY_SHORT_LABELS[category]}
           </button>
         ))}
       </div>

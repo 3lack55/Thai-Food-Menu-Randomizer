@@ -7,7 +7,7 @@ import {
 type Ban = { level: ExclusionLevel; policy: MayContainPolicy };
 type Banned = { ingredients: Map<Ingredient, Ban>; customIds: Map<string, ExclusionLevel> };
 
-function seasoningsMadeFrom(ingredient: Ingredient): Seasoning[] {
+export function seasoningsMadeFrom(ingredient: Ingredient): Seasoning[] {
   return SEASONINGS.filter((seasoning) => SEASONING_SOURCES[seasoning].some((source) => source === ingredient));
 }
 

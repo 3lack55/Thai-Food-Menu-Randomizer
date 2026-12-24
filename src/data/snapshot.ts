@@ -26,7 +26,7 @@ export function loadSnapshot(db: AppDatabase): Promise<Snapshot> {
       menus: menus.sort(byName),
       collections: collections.sort(byName),
       history,
-      customNames: Object.fromEntries(customIngredients.map(({ id, name }) => [id, name])),
+      customNames: Object.fromEntries(customIngredients.sort(byName).map(({ id, name }) => [id, name])),
       // ข้อมูลที่บันทึกก่อนมีช่องใหม่ ได้ค่าเริ่มต้นของช่องที่ขาด
       settings: { ...DEFAULT_SETTINGS, ...saved },
     };
@@ -39,6 +39,12 @@ export async function saveSettings(db: AppDatabase, changes: Partial<Settings>):
   if (updated === 0) throw new Error("ยังไม่มีการตั้งค่าให้แก้");
 }
 
-export async function recordMeal(db: AppDatabase, meal: Omit<HistoryEntry, "id">): Promise<void> {
-  await db.history.add({ ...meal, id: crypto.randomUUID() });
+export async function recordMeal(db: AppDatabase, meal: Omit<HistoryEntry, "id">): Promise<string> {
+  const id = crypto.randomUUID();
+  await db.history.add({ ...meal, id });
+  return id;
+}
+
+export async function deleteMeal(db: AppDatabase, id: string): Promise<void> {
+  await db.history.delete(id);
 }

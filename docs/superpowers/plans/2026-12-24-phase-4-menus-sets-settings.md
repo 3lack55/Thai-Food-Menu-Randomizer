@@ -118,17 +118,17 @@ type Session = { /* ช่องเดิม */ mealId: string | null };
 export function forgetMeal(session: Session, mealId: string): Session;
 ```
 
-- [ ] **Step 1: ย้ายเทสต์เข้า `src/` แล้วรันให้เห็นว่าไม่ผ่าน**
+- [x] **Step 1: ย้ายเทสต์เข้า `src/` แล้วรันให้เห็นว่าไม่ผ่าน**
 
 Run: `npx vitest run --project logic`
 Expected: FAIL เพราะยังไม่มีไฟล์ใหม่
 
-- [ ] **Step 2: เขียนกติกาใน `src/domain/`**
+- [x] **Step 2: เขียนกติกาใน `src/domain/`**
 
 - `setLevel` คงรายการที่เป็นระดับนั้นอยู่แล้วไว้ทั้งตัว ส่วนรายการที่เปลี่ยนระดับเริ่มที่ `allowedSeasonings: []` และ `onMayContain: "cut"` เสมอ
 - `searchKey` ใช้ `normalize("NFKC")` เพื่อให้ `ำ` ที่พิมพ์คนละแบบเทียบกันได้ แล้วตัดช่องว่างและตัวพิมพ์
 
-- [ ] **Step 3: เขียน `src/data/`**
+- [x] **Step 3: เขียน `src/data/`**
 
 - ทุกฟังก์ชันที่อ่านแล้วเขียนต้องอยู่ใน transaction เดียว
 - `deleteMenu` เอา id ออกจากทุกชุดและ `pickedMenuIds` ไม่แตะประวัติ และ throw เมื่อเป็นเมนูตั้งต้น
@@ -139,13 +139,13 @@ Expected: FAIL เพราะยังไม่มีไฟล์ใหม่
 - `backupDataSchema` เป็น `strictObject` ทุกชั้น, id ในตารางห้ามซ้ำ, `restDays` อยู่ใน 0 ถึง `MAX_REST_DAYS` และรายการไม่กินแบบพิมพ์เองต้องชี้ไปของที่มีในไฟล์
 - `restoreBackup` ล้างทุกตาราง ใส่ข้อมูล แล้วเรียก `prepareDatabase(db)` ใน transaction เดียว ยังมีแค่รูปแบบที่ 1 จึงไม่ต้องเขียนตัวแปลงรุ่นเก่า
 
-- [ ] **Step 4: แก้ `session.ts`**
+- [x] **Step 4: แก้ `session.ts`**
 
 - `conditions` รวมตัวเมนูในผลด้วย โดยถือว่า `favorite` เป็น `false` เสมอ `activeSession` จึงเหลือแค่เทียบ `conditions`
 - `spinSession` ต้องคิด `conditions` จาก session ที่มีผลใหม่แล้ว
 - `RandomScreen` เก็บ id จาก `recordMeal` ลง `mealId` ส่วน `ResultView` ถือว่าเลือกแล้วเมื่อ `mealId` ไม่เป็น null
 
-- [ ] **Step 5: ตรวจแล้ว commit**
+- [x] **Step 5: ตรวจแล้ว commit**
 
 Run: `npm test; npm run lint; npm run typecheck`
 Expected: ผ่านทั้งหมด 238 ข้อ

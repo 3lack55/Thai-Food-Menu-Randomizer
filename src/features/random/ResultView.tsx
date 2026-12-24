@@ -47,6 +47,7 @@ export function ResultView({ session, snapshot, menu, result, hasOthers, onAccep
   const warnings = warningTexts(result.warnings, customNames);
   const customNote = customAllergyNote(settings.exclusions, customNames);
   const rerollable = canReroll(session.round);
+  const accepted = session.mealId !== null;
 
   return (
     <div className="result">
@@ -83,7 +84,7 @@ export function ResultView({ session, snapshot, menu, result, hasOthers, onAccep
         )}
         {session.restRelaxed && <p className="note">ทุกเมนูที่เหลือยังพักอยู่ จึงเลือกเมนูที่ไม่ได้กินนานที่สุดให้</p>}
 
-        {session.accepted ? (
+        {accepted ? (
           <p className="saved" role="status">
             {settings.restDays > 0 ? `บันทึกแล้ว เมนูนี้จะพัก ${settings.restDays} วัน` : "บันทึกแล้ว"}
           </p>
@@ -96,13 +97,13 @@ export function ResultView({ session, snapshot, menu, result, hasOthers, onAccep
           </p>
         )}
         <div className="actions">
-          {!session.accepted && (
+          {!accepted && (
             <button type="button" className="primary" disabled={saving} onClick={() => void accept()}>
               เอาอันนี้
             </button>
           )}
           <div className="row">
-            {!session.accepted && rerollable && hasOthers && (
+            {!accepted && rerollable && hasOthers && (
               <button type="button" className="secondary" disabled={saving} onClick={onReroll}>
                 ขอใหม่ (เหลือ {session.round.rerollsLeft})
               </button>

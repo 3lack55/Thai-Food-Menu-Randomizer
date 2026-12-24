@@ -33,6 +33,10 @@ export const INGREDIENT_LABELS: Record<Ingredient, string> = {
 export const CATEGORY_LABELS: Record<Category, string> = {
   rice: "ข้าวจานเดียว", noodle: "เส้น", curry: "แกงและต้ม", stirfry: "ผัดและทอด", salad: "ยำและอีสาน", dip: "น้ำพริกและหลน",
 };
+// ชื่อสั้นกว่า CATEGORY_LABELS เพราะต้องเรียง 6 ปุ่มในจอกว้าง 360 px
+export const CATEGORY_SHORT_LABELS: Record<Category, string> = {
+  rice: "ข้าว", noodle: "เส้น", curry: "แกง ต้ม", stirfry: "ผัด ทอด", salad: "ยำ อีสาน", dip: "น้ำพริก",
+};
 export const PRICE_LABELS: Record<Price, string> = { 1: "ถูก", 2: "กลาง", 3: "แพง" };
 export const SOURCE_LABELS: Record<Source, string> = { cook: "ทำเอง", buy: "ซื้อ" };
 

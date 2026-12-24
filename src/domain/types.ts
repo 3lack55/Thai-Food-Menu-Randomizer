@@ -9,6 +9,7 @@ export const SEASONINGS = [
   "shrimp_paste", "fish_sauce", "fermented_fish", "oyster_sauce", "soy_sauce",
 ] as const;
 export const THEMES = ["pandan", "taro", "pink", "tea"] as const;
+export const MAX_REST_DAYS = 30;
 
 export type MenuItem = {
   id: string; // เมนูตั้งต้นใช้ id คงที่ เช่น "seed-pad-kaprao"

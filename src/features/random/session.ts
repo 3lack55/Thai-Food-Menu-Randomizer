@@ -10,11 +10,11 @@ export type Session = {
   round: Round;
   conditions: string; // เงื่อนไขตอนสุ่มผลที่แสดงอยู่
   restRelaxed: boolean;
-  accepted: boolean;
+  mealId: string | null; // มื้อในประวัติที่บันทึกจากผลนี้ null = ยังไม่ได้กด "เอาอันนี้"
 };
 
 export function newSession(): Session {
-  return { scope: { kind: "all" }, filters: NO_FILTERS, round: newRound(), conditions: "", restRelaxed: false, accepted: false };
+  return { scope: { kind: "all" }, filters: NO_FILTERS, round: newRound(), conditions: "", restRelaxed: false, mealId: null };
 }
 
 // เริ่มรอบใหม่โดยคงขอบเขตและตัวกรองไว้
@@ -49,22 +49,22 @@ function pickInput(session: Session, snapshot: Snapshot): Omit<PickInput, "shown
   };
 }
 
-// ไม่รวมประวัติกับสี เพราะการกด "เอาอันนี้" หรือเปลี่ยนสีต้องไม่ล้างผล
-function conditionsOf(session: Session, snapshot: Snapshot): string {
-  const { scope, exclusions, filters } = pickInput(session, snapshot);
-  return JSON.stringify([scope, exclusions, filters]);
-}
-
 export function currentMenu(session: Session, snapshot: Snapshot): MenuItem | null {
   return snapshot.menus.find(({ id }) => id === session.round.current?.menuId) ?? null;
+}
+
+// ไม่รวมประวัติกับสี เพราะการกด "เอาอันนี้" หรือเปลี่ยนสีต้องไม่ล้างผล
+// รวมตัวเมนูในผลด้วย คำเตือนเก่าจึงไม่ค้างหลังแก้ส่วนผสม ส่วนการกดหัวใจไม่นับ
+function conditionsOf(session: Session, snapshot: Snapshot): string {
+  const { scope, exclusions, filters } = pickInput(session, snapshot);
+  const menu = currentMenu(session, snapshot);
+  return JSON.stringify([scope, exclusions, filters, menu && { ...menu, favorite: false }]);
 }
 
 // ตรวจผลตอนใช้แทนการสั่งล้างจากทุกจุดที่แก้ข้อมูล จุดที่เพิ่มภายหลังจึงลืมล้างไม่ได้
 export function activeSession(session: Session, snapshot: Snapshot): Session {
   if (session.round.current === null) return session;
-  const menu = currentMenu(session, snapshot);
-  const stillValid = menu !== null && !menu.hidden && session.conditions === conditionsOf(session, snapshot);
-  return stillValid ? session : restart(session);
+  return session.conditions === conditionsOf(session, snapshot) ? session : restart(session);
 }
 
 export function poolOf(session: Session, snapshot: Snapshot, now: number): Pool {
@@ -73,8 +73,14 @@ export function poolOf(session: Session, snapshot: Snapshot, now: number): Pool 
 
 export function spinSession(previous: Session, snapshot: Snapshot, rng: Rng, now: number): Session {
   const session = activeSession(previous, snapshot);
-  if (session.accepted) return session;
+  if (session.mealId !== null) return session;
   const { round, outcome } = spin(session.round, pickInput(session, snapshot), rng, now);
   if (outcome?.kind !== "picked") return session;
-  return { ...session, round, conditions: conditionsOf(session, snapshot), restRelaxed: outcome.restRelaxed };
+  const next = { ...session, round, restRelaxed: outcome.restRelaxed };
+  return { ...next, conditions: conditionsOf(next, snapshot) };
+}
+
+// ลบมื้อที่บันทึกจากผลนี้แล้ว ผลเดิมกลับไปให้เลือกใหม่ได้
+export function forgetMeal(session: Session, mealId: string): Session {
+  return session.mealId === mealId ? { ...session, mealId: null } : session;
 }

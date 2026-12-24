@@ -4,8 +4,8 @@ import type { Snapshot } from "../../data/snapshot";
 import { DEFAULT_SETTINGS } from "../../data/db";
 import { NO_FILTERS } from "../../domain/pick";
 import { allergy, makeMenu, seededRng } from "../../domain/testFixtures";
-import type { Settings } from "../../domain/types";
-import { activeSession, currentMenu, newSession, poolOf, restart, setFilters, setScope, spinSession, type ScopeChoice } from "./session";
+import type { MenuItem, Settings } from "../../domain/types";
+import { activeSession, currentMenu, forgetMeal, newSession, poolOf, restart, setFilters, setScope, spinSession, type ScopeChoice } from "./session";
 
 const NOW = new Date(2026, 0, 15, 12).getTime();
 const menus = ["a", "b", "c", "d", "e"].map((id) => makeMenu({ id, name: id }));
@@ -48,8 +48,8 @@ describe("รอบ", () => {
     const filters = { ...NO_FILTERS, spices: [0 as const] };
     const before = spun(setFilters(setScope(newSession(), { kind: "collection", id: "c1" }), filters));
     expect(before.round.current).not.toBeNull();
-    expect(restart({ ...before, accepted: true })).toMatchObject({
-      scope: { kind: "collection", id: "c1" }, filters, accepted: false, restRelaxed: false, round: { current: null, shownMenuIds: [] },
+    expect(restart({ ...before, mealId: "h" })).toMatchObject({
+      scope: { kind: "collection", id: "c1" }, filters, mealId: null, restRelaxed: false, round: { current: null, shownMenuIds: [] },
     });
   });
   test("รายการไม่กินเปลี่ยนกลางรอบ ผลเดิมใช้ไม่ได้และการสุ่มครั้งถัดไปนับเป็นครั้งแรก", () => {
@@ -72,13 +72,28 @@ describe("รอบ", () => {
     expect(activeSession(session, snapshot({}, { menus: hidden })).round.current).toBeNull();
     expect(activeSession(session, snapshot({}, { menus: menus.filter((menu) => menu.id !== id) })).round.current).toBeNull();
   });
+  test("แก้ส่วนผสมหรือตัวเลือกของเมนูในผล เริ่มรอบใหม่ แต่แก้เมนูอื่นหรือกดหัวใจไม่ล้าง", () => {
+    const session = spun();
+    const id = currentMenu(session, snapshot())!.id;
+    const edit = (changes: Partial<MenuItem>, own = true) =>
+      activeSession(session, snapshot({}, { menus: menus.map((menu) => ((menu.id === id) === own ? { ...menu, ...changes } : menu)) }));
+    expect(edit({ mayContain: ["peanut"] }).round.current).toBeNull();
+    expect(edit({ spiceOptions: [3] }).round.current).toBeNull();
+    expect(edit({ mayContain: ["peanut"] }, false)).toBe(session);
+    expect(edit({ favorite: true })).toBe(session);
+  });
+  test("ลบมื้อที่เพิ่งบันทึก ผลเดิมกลับไปให้เลือกใหม่ ลบมื้ออื่นไม่กระทบ", () => {
+    const accepted = { ...spun(), mealId: "h" };
+    expect(forgetMeal(accepted, "other")).toBe(accepted);
+    expect(forgetMeal(accepted, "h")).toEqual({ ...accepted, mealId: null });
+  });
   test("ประวัติ สี และชื่อชุดที่เปลี่ยน ไม่ล้างผล", () => {
     const session = spun();
     const history = [{ id: "h", menuId: "a", eatenAt: NOW, label: "a" }];
     expect(activeSession(session, snapshot({ theme: "tea" }, { history }))).toBe(session);
   });
   test("กดเอาอันนี้แล้ว การสุ่มซ้ำไม่เปลี่ยนผลจนกว่าจะเริ่มใหม่", () => {
-    const accepted = { ...spun(), accepted: true };
+    const accepted = { ...spun(), mealId: "h" };
     expect(spun(accepted)).toBe(accepted);
     expect(spun(restart(accepted)).round.current).not.toBeNull();
   });

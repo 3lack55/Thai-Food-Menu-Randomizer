@@ -3,7 +3,7 @@ import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { makeMenu } from "../domain/testFixtures";
 import { AppDatabase, DEFAULT_SETTINGS, prepareDatabase, type SettingsRecord } from "./db";
-import { loadSnapshot, recordMeal, saveSettings } from "./snapshot";
+import { deleteMeal, loadSnapshot, recordMeal, saveSettings } from "./snapshot";
 
 let db: AppDatabase;
 beforeEach(() => { db = new AppDatabase(`snapshot-${crypto.randomUUID()}`); });
@@ -30,6 +30,10 @@ describe("loadSnapshot", () => {
     expect(menus.map(({ name }) => name)).toEqual(["เกี๊ยว", "ข้าวผัด", "มัสมั่น"]);
     expect(collections.map(({ name }) => name)).toEqual(["กลางวัน", "มื้อดึก"]);
   });
+  test("สิ่งที่พิมพ์เองเรียงตามชื่อ", async () => {
+    await db.customIngredients.bulkAdd([{ id: "a", name: "ผักชี" }, { id: "b", name: "กระเทียม" }]);
+    expect(Object.values((await loadSnapshot(db)).customNames)).toEqual(["กระเทียม", "ผักชี"]);
+  });
   test("การตั้งค่าที่บันทึกก่อนมีช่องสี ได้สีเริ่มต้น", async () => {
     const old: Partial<SettingsRecord> = { ...DEFAULT_SETTINGS, restDays: 7, key: "settings" };
     delete old.theme;
@@ -53,8 +57,10 @@ describe("บันทึก", () => {
     await expect(saveSettings(db, { theme: "tea" })).resolves.toBeUndefined();
   });
   test("บันทึกมื้อเดียวกันสองครั้งเป็นคนละรายการ", async () => {
-    await recordMeal(db, { menuId: "a", eatenAt: 1, label: "a" });
-    await recordMeal(db, { menuId: "a", eatenAt: 1, label: "a" });
+    const first = await recordMeal(db, { menuId: "a", eatenAt: 1, label: "a" });
+    const second = await recordMeal(db, { menuId: "a", eatenAt: 1, label: "a" });
     expect(await db.history.count()).toBe(2);
+    await deleteMeal(db, first);
+    expect((await db.history.toArray()).map(({ id }) => id)).toEqual([second]);
   });
 });

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { BottomSheet } from "../../components/BottomSheet";
 import { CATEGORY_LABELS } from "../../domain/label";
 import type { Category, MenuItem } from "../../domain/types";
-import { toggled } from "./toggled";
+import { toggled } from "../../domain/toggled";
 
 type Props = { menus: MenuItem[]; pickedIds: string[]; onChange: (ids: string[]) => void; onClose: () => void };
 
