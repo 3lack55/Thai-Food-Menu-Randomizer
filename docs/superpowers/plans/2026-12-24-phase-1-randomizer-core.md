@@ -752,7 +752,7 @@ export function spin(
 
 เฟส 3 เรียก `newRound()` เมื่อกด "เอาอันนี้", "เริ่มใหม่" หรือเปลี่ยนขอบเขต ตัวกรอง หรือรายการไม่กิน
 
-- [ ] **Step 1: เขียนเทสต์ที่ยังไม่ผ่าน**
+- [x] **Step 1: เขียนเทสต์ที่ยังไม่ผ่าน**
 
 ```ts
 // src/domain/round.test.ts
@@ -793,15 +793,15 @@ test("สุ่มครั้งแรกไม่ได้ผล ยังเ�
 });
 ```
 
-- [ ] **Step 2: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/domain/round.test.ts` ต้อง FAIL เพราะไม่พบ `./round`
+- [x] **Step 2: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/domain/round.test.ts` ต้อง FAIL เพราะไม่พบ `./round`
 
-- [ ] **Step 3: เขียน `round.ts`** ห้ามแก้ `round` ที่รับเข้ามา ให้คืน object ใหม่
+- [x] **Step 3: เขียน `round.ts`** ห้ามแก้ `round` ที่รับเข้ามา ให้คืน object ใหม่
 
-- [ ] **Step 4: รันให้ผ่าน** คำสั่งเดิมต้อง PASS
+- [x] **Step 4: รันให้ผ่าน** คำสั่งเดิมต้อง PASS
 
-- [ ] **Step 5: ตรวจทั้งเฟส** `npm run lint`, `npm test`, `npm run build` ต้องจบด้วย exit 0 และค้นหา `Math.random|Date.now` ใน `src/domain/` ต้องไม่พบ
+- [x] **Step 5: ตรวจทั้งเฟส** `npm run lint`, `npm test`, `npm run build` ต้องจบด้วย exit 0 และค้นหา `Math.random|Date.now` ใน `src/domain/` ต้องไม่พบ
 
-- [ ] **Step 6: Commit** `feat: add round and reroll limit` แล้วติ๊กเกณฑ์เฟส 1 ในแผนหลัก รายงานผลให้เจ้าของ และหยุดรอก่อนเริ่มเฟส 2
+- [x] **Step 6: Commit** `feat: add round and reroll limit` แล้วติ๊กเกณฑ์เฟส 1 ในแผนหลัก รายงานผลให้เจ้าของ และหยุดรอก่อนเริ่มเฟส 2
 
 ## เกณฑ์ตรวจรับเฟส 1 อยู่ที่ไหน
 
