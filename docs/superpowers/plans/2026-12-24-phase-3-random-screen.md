@@ -65,7 +65,7 @@ export function saveSettings(db: AppDatabase, changes: Partial<Settings>): Promi
 export function recordMeal(db: AppDatabase, meal: Omit<HistoryEntry, "id">): Promise<void>;
 ```
 
-- [ ] **Step 1: เพิ่มเทสต์ท้าย `label.test.ts` และ `menus.test.ts`** พร้อม import ที่ใช้
+- [x] **Step 1: เพิ่มเทสต์ท้าย `label.test.ts` และ `menus.test.ts`** พร้อม import ที่ใช้
 
 ```ts
 // src/domain/label.test.ts
@@ -108,7 +108,7 @@ test("ยกเลิกการยืนยันล้างทุกเห�
 });
 ```
 
-- [ ] **Step 2: สร้าง `snapshot.test.ts`**
+- [x] **Step 2: สร้าง `snapshot.test.ts`**
 
 ```ts
 // src/data/snapshot.test.ts
@@ -173,19 +173,19 @@ describe("บันทึก", () => {
 });
 ```
 
-- [ ] **Step 3: รันเทสต์ให้เห็นว่าไม่ผ่าน**
+- [x] **Step 3: รันเทสต์ให้เห็นว่าไม่ผ่าน**
 
 Run: `npx vitest run src/domain/label.test.ts src/data`
 Expected: FAIL เพราะยังไม่มี `reasonText`, `undoConfirmedSafe` และ `./snapshot`
 
-- [ ] **Step 4: เขียนโค้ดให้ผ่าน**
+- [x] **Step 4: เขียนโค้ดให้ผ่าน**
 
 - `loadSnapshot` อ่านทุกตารางใน transaction แบบอ่านอย่างเดียวครั้งเดียว เรียงเมนูและชุดด้วย `localeCompare(…, "th")` และเติมค่าเริ่มต้นด้วย `{ ...DEFAULT_SETTINGS, ...saved }` จึงไม่ต้องแปลงฐานข้อมูล
 - `saveSettings` ใช้ `db.settings.update` เพื่อไม่ทับช่องอื่น ถ้าไม่มีแถวให้แก้ให้ throw
 - `recordMeal` สร้าง id ด้วย `crypto.randomUUID()`
 - `warningTexts` แยกการยืนยันที่ขึ้นต้นด้วย `unverified:` ออกเป็นประโยคของตัวเองตามเทสต์
 
-- [ ] **Step 5: ตรวจแล้ว commit**
+- [x] **Step 5: ตรวจแล้ว commit**
 
 Run: `npm test; npm run lint; npm run typecheck`
 Expected: ผ่านทั้งหมด
@@ -227,7 +227,7 @@ export function poolOf(session: Session, snapshot: Snapshot, now: number): Pool;
 export function spinSession(previous: Session, snapshot: Snapshot, rng: Rng, now: number): Session;
 ```
 
-- [ ] **Step 1: เขียนเทสต์**
+- [x] **Step 1: เขียนเทสต์**
 
 ```ts
 // src/features/random/session.test.ts
@@ -328,19 +328,19 @@ describe("รอบ", () => {
 });
 ```
 
-- [ ] **Step 2: รันให้เห็นว่าไม่ผ่าน**
+- [x] **Step 2: รันให้เห็นว่าไม่ผ่าน**
 
 Run: `npx vitest run src/features/random/session.test.ts`
 Expected: FAIL เพราะยังไม่มี `./session`
 
-- [ ] **Step 3: เขียน `session.ts`**
+- [x] **Step 3: เขียน `session.ts`**
 
 - `conditions` คือ `JSON.stringify` ของขอบเขตที่แปลงเป็นรายการ id แล้ว, รายการไม่กิน และตัวกรอง ไม่รวมประวัติกับสี
 - `activeSession` คืนค่าเดิมเมื่อ `conditions` ยังตรงและเมนูในผลยังอยู่และไม่ถูกซ่อน ไม่เช่นนั้นคืน `restart(session)`
 - `spinSession` เริ่มจาก `activeSession` เสมอ และคืนค่าเดิมเมื่อ `accepted` หรือสุ่มไม่ได้ผล
 - ชุดที่หา id ไม่เจอให้เป็นขอบเขตว่าง ห้ามกลายเป็นทุกเมนู
 
-- [ ] **Step 4: ตรวจแล้ว commit**
+- [x] **Step 4: ตรวจแล้ว commit**
 
 Run: `npm test; npm run lint; npm run typecheck`
 Expected: ผ่านทั้งหมด
@@ -371,7 +371,7 @@ git commit -m "feat: keep a random round tied to its conditions"
   - `Cup()` เป็น SVG ในหน้า `className="cup"` จาก `cup.svg` โดยเปลี่ยน `fill="#4FA36C"` เป็น `var(--band)`
   - `icons.tsx`: `CaretIcon`, `AskIcon`, `RandomIcon`, `SettingsIcon`
 
-- [ ] **Step 1: ติดตั้งแพ็กเกจและตั้งค่าเทสต์หน้าจอ**
+- [x] **Step 1: ติดตั้งแพ็กเกจและตั้งค่าเทสต์หน้าจอ**
 
 ```bash
 npm install dexie-react-hooks @fontsource/mitr @fontsource/anuphan
@@ -412,7 +412,7 @@ HTMLDialogElement.prototype.close = function () {
 };
 ```
 
-- [ ] **Step 2: เขียนเทสต์**
+- [x] **Step 2: เขียนเทสต์**
 
 ```ts
 // src/styles/themes.test.ts
@@ -501,12 +501,12 @@ test("เลือกสีแล้วเปลี่ยนทันทีแ�
 });
 ```
 
-- [ ] **Step 3: รันให้เห็นว่าไม่ผ่าน**
+- [x] **Step 3: รันให้เห็นว่าไม่ผ่าน**
 
 Run: `npx vitest run src/App.test.tsx src/styles`
 Expected: FAIL เพราะ `App` ยังไม่รับ `db` และยังไม่มี `src/styles/themes.css`
 
-- [ ] **Step 4: สร้างโครงแอป**
+- [x] **Step 4: สร้างโครงแอป**
 
 - ใช้ class ใน `app.css` ตามเดิม โครงแต่ละหน้าดูจาก `screens.png`
 - `App`: `<div className="app">` มี `<main>` กับ `<nav className="tabs" aria-label="เมนูหลัก">` สองแท็บ "สุ่ม" และ "ตั้งค่า" แท็บที่เปิดอยู่ใช้ `aria-current="page"` ระหว่างรอข้อมูลแสดง "กำลังเตรียมเมนู"
@@ -516,7 +516,7 @@ Expected: FAIL เพราะ `App` ยังไม่รับ `db` และ�
 - `BottomSheet` ใช้ `<dialog className="sheet">` กับ `showModal()` และปิดผ่าน `dialog.close()` ทุกทาง (ปุ่ม, แตะพื้นหลัง, Escape) เพื่อให้เบราว์เซอร์คืนโฟกัส ห้ามเรียก `close()` ใน cleanup ของ effect เพราะ StrictMode จะปิดแผ่นทันทีที่เปิด
 - `main.tsx` import เฉพาะ `latin` กับ `thai` ของ Mitr 500 และ Anuphan 500, 600, 700 เช่น `@fontsource/mitr/thai-500.css` คงข้อความเมื่อเปิดข้อมูลไม่ได้และ `storage.persist()` ไว้ตามเดิม
 
-- [ ] **Step 5: ตรวจแล้ว commit**
+- [x] **Step 5: ตรวจแล้ว commit**
 
 Run: `npm test; npm run lint; npm run build`
 Expected: ผ่านทั้งหมด
