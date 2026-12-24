@@ -1,9 +1,9 @@
-import type { MenuItem } from "../domain/types";
+import type { Hazard, MenuItem } from "../domain/types";
 import type { AppDatabase } from "./db";
 import { SEED_FIELDS, type SeedField } from "./seed";
 
 export type MenuEdits = Partial<
-  Pick<MenuItem, SeedField | "customContains" | "ingredientsKnown" | "favorite" | "hidden">
+  Pick<MenuItem, SeedField | "customContains" | "confirmedSafe" | "ingredientsKnown" | "favorite" | "hidden">
 >;
 
 // ฟอร์มอาจส่งค่าเดิมกลับมาคนละลำดับ จึงเรียง array ทุกชั้นก่อนเทียบ
@@ -23,10 +23,20 @@ function editedFieldsAfter(menu: MenuItem, edits: MenuEdits): string[] {
 }
 
 // การแก้เมนูทุกทางต้องผ่านที่นี่ เพราะเป็นที่เดียวที่จดว่าผู้ใช้แก้ช่องไหน
-export function saveMenuEdits(db: AppDatabase, id: string, edits: MenuEdits): Promise<void> {
+function updateMenu(db: AppDatabase, id: string, editsFor: (menu: MenuItem) => MenuEdits): Promise<void> {
   return db.transaction("rw", db.menus, async () => {
     const menu = await db.menus.get(id);
     if (!menu) throw new Error(`ไม่พบเมนู ${id}`);
+    const edits = editsFor(menu);
     await db.menus.put({ ...menu, ...edits, editedFields: editedFieldsAfter(menu, edits) });
   });
+}
+
+export function saveMenuEdits(db: AppDatabase, id: string, edits: MenuEdits): Promise<void> {
+  return updateMenu(db, id, () => edits);
+}
+
+// รวมกับที่ยืนยันไว้เดิมใน transaction เดียว การกดซ้อนกันจึงไม่ทับกัน
+export function confirmSafe(db: AppDatabase, id: string, hazards: Hazard[]): Promise<void> {
+  return updateMenu(db, id, (menu) => ({ confirmedSafe: [...new Set([...menu.confirmedSafe, ...hazards])] }));
 }

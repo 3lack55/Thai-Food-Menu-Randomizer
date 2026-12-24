@@ -3,7 +3,7 @@ import "fake-indexeddb/auto";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { makeMenu } from "../domain/testFixtures";
 import { AppDatabase } from "./db";
-import { saveMenuEdits } from "./menus";
+import { confirmSafe, saveMenuEdits } from "./menus";
 
 let db: AppDatabase;
 const egg = { name: "ไข่ดาว", contains: ["egg" as const] };
@@ -52,4 +52,13 @@ test("เมนูที่ผู้ใช้เพิ่มเองไม่�
 test("ไม่พบเมนู แจ้ง error และไม่สร้างเมนูใหม่", async () => {
   await expect(saveMenuEdits(db, "missing", { name: "x" })).rejects.toThrow("missing");
   expect(await db.menus.count()).toBe(1);
+});
+
+test("ยืนยันว่ากินได้ สะสมไม่ซ้ำ ไม่นับว่าแก้ และยกเลิกได้", async () => {
+  await confirmSafe(db, "seed-a", ["peanut", "egg"]);
+  await confirmSafe(db, "seed-a", ["peanut", "protein:pork"]);
+  expect(await db.menus.get("seed-a")).toEqual({ ...menu, confirmedSafe: ["peanut", "egg", "protein:pork"] });
+  await saveMenuEdits(db, "seed-a", { confirmedSafe: [] });
+  expect(await db.menus.get("seed-a")).toEqual(menu);
+  await expect(confirmSafe(db, "missing", ["peanut"])).rejects.toThrow("missing");
 });

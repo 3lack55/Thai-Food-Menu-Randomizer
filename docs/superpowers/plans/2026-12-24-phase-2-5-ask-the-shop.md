@@ -613,7 +613,7 @@ describe("ยืนยันว่ากินได้", () => {
 **Interfaces:**
 - Produces: `confirmSafe(db: AppDatabase, id: string, hazards: Hazard[]): Promise<void>` และ `MenuEdits` รับ `confirmedSafe` ยกเลิกการยืนยันด้วย `saveMenuEdits(db, id, { confirmedSafe: [] })`
 
-- [ ] **Step 1: เขียนเทสต์ที่ยังไม่ผ่าน**
+- [x] **Step 1: เขียนเทสต์ที่ยังไม่ผ่าน**
 
 ```diff
 // src/data/menus.test.ts
@@ -635,13 +635,13 @@ describe("ยืนยันว่ากินได้", () => {
 +});
 ```
 
-- [ ] **Step 2: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/data/menus.test.ts` ต้อง FAIL เพราะไม่มี `confirmSafe`
+- [x] **Step 2: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/data/menus.test.ts` ต้อง FAIL เพราะไม่มี `confirmSafe`
 
-- [ ] **Step 3: เขียน `confirmSafe`** อ่านและเขียนใน transaction เดียว รวมกับที่ยืนยันไว้เดิมโดยไม่ซ้ำ
+- [x] **Step 3: เขียน `confirmSafe`** อ่านและเขียนใน transaction เดียว รวมกับที่ยืนยันไว้เดิมโดยไม่ซ้ำ
 
-- [ ] **Step 4: รันให้ผ่าน** คำสั่งเดิมต้อง PASS
+- [x] **Step 4: รันให้ผ่าน** คำสั่งเดิมต้อง PASS
 
-- [ ] **Step 5: Commit** `feat: remember menus the user confirmed safe`
+- [x] **Step 5: Commit** `feat: remember menus the user confirmed safe`
 
 ---
 
