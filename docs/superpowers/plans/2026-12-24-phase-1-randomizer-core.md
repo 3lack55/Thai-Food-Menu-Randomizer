@@ -162,7 +162,7 @@ export default defineConfig([
 - Produces จาก `exclusions.ts`: `applyExclusions(menu: MenuItem, exclusions: Exclusion[]): ExclusionResult`
 - Produces จาก `testFixtures.ts`: `makeMenu(overrides?: Partial<MenuItem>): MenuItem`, `seededRng(seed: number): Rng`
 
-- [ ] **Step 1: เขียน `types.ts`** ใส่ชนิดจากแผนหลัก และเพิ่มส่วนนี้ ค่าใน `PROTEINS`, `MAIN_INGREDIENTS` และ `SEASONINGS` คัดจากแผนหลักตามลำดับ เป็น `as const` เพื่อให้ Zod ใช้ต่อในเฟส 2
+- [x] **Step 1: เขียน `types.ts`** ใส่ชนิดจากแผนหลัก และเพิ่มส่วนนี้ ค่าใน `PROTEINS`, `MAIN_INGREDIENTS` และ `SEASONINGS` คัดจากแผนหลักตามลำดับ เป็น `as const` เพื่อให้ Zod ใช้ต่อในเฟส 2
 
 ```ts
 export type Protein = (typeof PROTEINS)[number];
@@ -190,13 +190,13 @@ export type ExclusionResult =
   | { status: "unverified" };
 ```
 
-- [ ] **Step 2: เขียน `ingredients.ts`**
+- [x] **Step 2: เขียน `ingredients.ts`**
 
 `PROTEIN_INGREDIENTS`: `crispy_pork` → `["pork"]`, `tofu` → `["soy"]`, `none` → `[]` ที่เหลือแปลงเป็นชื่อเดียวกัน
 
 `SEASONING_SOURCES`: `shrimp_paste` → `["shrimp"]`, `fish_sauce` และ `fermented_fish` → `["fish"]`, `oyster_sauce` → `["mollusc"]`, `soy_sauce` → `["soy", "wheat"]`
 
-- [ ] **Step 3: เขียน `testFixtures.ts`** `seededRng` ใช้ mulberry32 ส่วนค่าเริ่มต้นของ `makeMenu` คือ:
+- [x] **Step 3: เขียน `testFixtures.ts`** `seededRng` ใช้ mulberry32 ส่วนค่าเริ่มต้นของ `makeMenu` คือ:
 
 ```ts
 {
@@ -207,7 +207,7 @@ export type ExclusionResult =
 }
 ```
 
-- [ ] **Step 4: เขียนเทสต์ที่ยังไม่ผ่าน**
+- [x] **Step 4: เขียนเทสต์ที่ยังไม่ผ่าน**
 
 ```ts
 // src/domain/exclusions.test.ts
@@ -311,13 +311,13 @@ describe("applyExclusions", () => {
 });
 ```
 
-- [ ] **Step 5: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/domain/exclusions.test.ts` ต้อง FAIL เพราะไม่พบ `./exclusions`
+- [x] **Step 5: รันให้เห็นว่าไม่ผ่าน** `npx vitest run src/domain/exclusions.test.ts` ต้อง FAIL เพราะไม่พบ `./exclusions`
 
-- [ ] **Step 6: เขียน `applyExclusions`** รวมส่วนผสมต้องห้ามจากทุกรายการเป็น set เดียวก่อน แล้วค่อยเทียบกับเมนู รายการแพ้เพิ่มเครื่องปรุงจาก `SEASONING_SOURCES` ที่ไม่อยู่ใน `allowedSeasonings` ของรายการนั้น
+- [x] **Step 6: เขียน `applyExclusions`** รวมส่วนผสมต้องห้ามจากทุกรายการเป็น set เดียวก่อน แล้วค่อยเทียบกับเมนู รายการแพ้เพิ่มเครื่องปรุงจาก `SEASONING_SOURCES` ที่ไม่อยู่ใน `allowedSeasonings` ของรายการนั้น
 
-- [ ] **Step 7: รันให้ผ่าน** คำสั่งเดิมต้อง PASS และ `npm run typecheck` ต้องผ่าน
+- [x] **Step 7: รันให้ผ่าน** คำสั่งเดิมต้อง PASS และ `npm run typecheck` ต้องผ่าน
 
-- [ ] **Step 8: Commit** `feat: add domain types and exclusion rules`
+- [x] **Step 8: Commit** `feat: add domain types and exclusion rules`
 
 ---
 

@@ -1,0 +1,34 @@
+import type { MenuItem, Rng } from "./types";
+
+export function makeMenu(overrides: Partial<MenuItem> = {}): MenuItem {
+  return {
+    id: "menu",
+    name: "เมนูทดสอบ",
+    category: "rice",
+    proteinOptions: ["none"],
+    spiceOptions: [0],
+    addOns: [],
+    contains: [],
+    customContains: [],
+    ingredientsKnown: true,
+    price: 1,
+    sources: ["cook", "buy"],
+    origin: "seed",
+    editedFields: [],
+    favorite: false,
+    hidden: false,
+    ...overrides,
+  };
+}
+
+// mulberry32
+export function seededRng(seed: number): Rng {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
