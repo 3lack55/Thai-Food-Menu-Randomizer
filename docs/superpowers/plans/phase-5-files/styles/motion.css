@@ -1,0 +1,41 @@
+/* กระบอกตามมือตอนลาก และไม้ที่ตกตอนสุ่ม */
+.stage { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.cup { overflow: visible; transform-origin: 50% 90%; transform: translate(var(--slide, 0), var(--lift, 0)) rotate(var(--tilt, 0deg)); transition: transform .25s ease-out; }
+.stage.held { cursor: grabbing; }
+.stage.held .cup { transition: none; }
+.falling-stick { transform-box: view-box; transform-origin: 136px 111px; }
+.in-front { visibility: hidden; }
+
+.dropping .cup { animation: rattle calc(var(--drop) * .45) ease-in-out; }
+.dropping .falling-stick { animation: stick-fall var(--drop) linear forwards; }
+.dropping .in-cup { animation-name: stick-fall, leave-cup; }
+.dropping .in-front { animation-name: stick-fall, come-front; }
+@keyframes rattle {
+  0%, 100% { transform: rotate(0); }
+  15%, 45%, 75% { transform: translateX(-12px) rotate(-9deg); }
+  30%, 60%, 90% { transform: translateX(12px) rotate(9deg); }
+}
+@keyframes stick-fall {
+  0% { transform: none; }
+  40% { transform: translate(4px, -50px) rotate(2deg); animation-timing-function: ease-out; }
+  56% { transform: translate(22px, -112px) rotate(14deg); animation-timing-function: ease-in; }
+  82% { transform: translate(-20px, 156px) rotate(-94deg); animation-timing-function: ease-out; }
+  89% { transform: translate(-24px, 144px) rotate(-100deg); animation-timing-function: ease-in; }
+  95%, 100% { transform: translate(-26px, 156px) rotate(-98deg); }
+}
+/* สลับชั้นตอนไม้พ้นปากกระบอก */
+@keyframes leave-cup { 0%, 56% { visibility: visible; } 56.1%, 100% { visibility: hidden; } }
+@keyframes come-front { 0%, 56% { visibility: hidden; } 56.1%, 100% { visibility: visible; } }
+/* ลดการเคลื่อนไหว: ไม่มีจังหวะตก แสดงไม้ที่อยู่บนพื้นแล้ว */
+@media (prefers-reduced-motion: reduce) {
+  .cup { transition: none; }
+  .dropping .cup, .dropping .falling-stick { animation: none; }
+  .dropping .in-cup { visibility: hidden; }
+  .dropping .in-front { visibility: visible; transform: translate(-26px, 156px) rotate(-98deg); }
+}
+
+.setting-row input[type="checkbox"] { width: 26px; height: 26px; margin: 0; accent-color: var(--main); }
+.steps { margin: 0; padding-left: 28px; display: flex; flex-direction: column; gap: 14px; font-size: 18px; font-weight: 600; }
+.steps li::marker { color: var(--main); font-weight: 700; }
+.update-bar { width: 100%; max-width: 480px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px; background: var(--warn); color: var(--warn-ink); font-weight: 600; }
+.update-bar .secondary { min-height: 44px; background: var(--main); color: var(--on-main); }
