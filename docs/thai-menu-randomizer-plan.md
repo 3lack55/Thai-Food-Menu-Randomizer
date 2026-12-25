@@ -75,7 +75,7 @@ tests/e2e/
 
 **Cloudflare Pages**
 
-- เว็บจริง: https://kinaraidee.pages.dev
+- เว็บจริง: https://kinaraidee.pages.dev (โปรเจกต์ `kinaraidee`)
 - เว็บอยู่ที่รากของโดเมน `start_url`, `scope` และ `id` ของ PWA จึงเป็น `/`
 - ตั้งค่าโปรเจกต์: production branch `main`, build command `npm test && npm run lint && npm run build`, output directory `dist` เทสต์ไม่ผ่านจึงไม่ขึ้นเว็บ รุ่นของ Node อ่านจาก `.node-version`
 - ข้อมูลผู้ใช้ผูกกับโดเมน ห้ามเปลี่ยนโดเมนหลังเริ่มใช้จริงโดยไม่ให้ผู้ใช้สำรองข้อมูลก่อน
