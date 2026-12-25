@@ -6,3 +6,4 @@ test-results
 .env*
 *.local
 .claude/settings.local.json
+*.tsbuildinfo
