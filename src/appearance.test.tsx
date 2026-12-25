@@ -14,6 +14,8 @@ let db: AppDatabase;
 const open = async (data?: Data) => {
   const app = await openApp({ menus: named("ก"), ...data });
   db = app.db;
+  // แอปตั้งสีหลังวาดหน้าแล้ว หัวข้อจึงขึ้นก่อนได้
+  await waitFor(() => expect(root.dataset.mode).toBeDefined());
   return app.user;
 };
 // สคริปต์ใน <head> ทำงานก่อนแอป
