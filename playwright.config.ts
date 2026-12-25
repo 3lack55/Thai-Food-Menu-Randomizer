@@ -14,7 +14,8 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "android", use: devices["Galaxy S24"] },
+    // Chrome บน Android อนุญาตเซนเซอร์เคลื่อนไหวมาตั้งแต่ต้น ส่วนเบราว์เซอร์ของ Playwright ค้างไว้ที่ prompt
+    { name: "android", use: { ...devices["Galaxy S24"], permissions: ["accelerometer"] } },
     { name: "iphone", use: devices["iPhone 15"] },
   ],
   webServer: {
