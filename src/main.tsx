@@ -2,6 +2,7 @@ import { StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { App, Message } from "./App";
 import { AppDatabase, prepareDatabase } from "./data/db";
+import { UpdateBar } from "./features/update/UpdateBar";
 // ตัวอักษรอยู่ในแอป จึงใช้ออฟไลน์ได้และไม่เรียกเว็บอื่น
 import "@fontsource/mitr/latin-500.css";
 import "@fontsource/mitr/thai-500.css";
@@ -22,8 +23,14 @@ if (!root) throw new Error("#root not found");
 const reactRoot = createRoot(root);
 const db = new AppDatabase();
 
+// แถบอัปเดตอยู่นอกหน้าจอ เปิดฐานข้อมูลไม่ได้ก็ยังรับรุ่นแก้ได้
 function show(screen: ReactNode) {
-  reactRoot.render(<StrictMode>{screen}</StrictMode>);
+  reactRoot.render(
+    <StrictMode>
+      <UpdateBar />
+      {screen}
+    </StrictMode>,
+  );
 }
 
 async function start() {

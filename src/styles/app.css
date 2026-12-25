@@ -1,5 +1,7 @@
 * { box-sizing: border-box; }
-html, body, #root { height: 100%; }
+html, body { height: 100%; }
+/* แถบอัปเดตอยู่เหนือแอป ต้องไม่ดันแถบล่างหลุดจอ */
+#root { height: 100dvh; display: flex; flex-direction: column; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 500 16px/1.5 "Anuphan", sans-serif; color-scheme: light dark; }
 h1, h2, h3, p, ul, fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 ul { list-style: none; }
@@ -13,7 +15,7 @@ button:disabled { opacity: .6; cursor: default; }
 :focus-visible { outline: 3px solid var(--main); outline-offset: 2px; }
 .icon { width: 24px; height: 24px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-.app { height: 100dvh; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; }
+.app { flex: 1; min-height: 0; width: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; }
 main { flex: 1; min-height: 0; overflow-y: auto; }
 .message { padding: 24px 16px; }
 .muted, .note { color: var(--sub); }

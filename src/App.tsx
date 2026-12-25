@@ -7,6 +7,7 @@ import { loadSnapshot } from "./data/snapshot";
 import type { Rng } from "./domain/types";
 import { CollectionsScreen } from "./features/collections/CollectionsScreen";
 import { WelcomeScreen } from "./features/exclusions/WelcomeScreen";
+import { InstallScreen, shouldInstall } from "./features/install/InstallScreen";
 import { MenusScreen } from "./features/menus/MenusScreen";
 import { useMotion } from "./features/random/motion";
 import { RandomScreen } from "./features/random/RandomScreen";
@@ -35,6 +36,8 @@ export function App({ db, rng = Math.random, now = Date.now }: { db: AppDatabase
   const [session, setSession] = useState(newSession);
   // สิทธิ์ใช้เซนเซอร์อยู่เหนือแท็บเช่นกัน จะได้ไม่ต้องแตะเปิดใหม่
   const motion = useMotion();
+  // ไม่ต้องจำลงเครื่อง ตอบหน้าถามแล้วหน้าแนะนำติดตั้งไม่ขึ้นอีก
+  const [skippedInstall, setSkippedInstall] = useState(false);
   const theme = snapshot?.settings.theme;
 
   useEffect(() => {
@@ -93,6 +96,8 @@ export function App({ db, rng = Math.random, now = Date.now }: { db: AppDatabase
             ))}
           </nav>
         </div>
+      ) : shouldInstall() && !skippedInstall ? (
+        <InstallScreen onSkip={() => setSkippedInstall(true)} />
       ) : (
         <WelcomeScreen db={db} snapshot={snapshot} />
       )}
