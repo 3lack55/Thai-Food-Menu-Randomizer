@@ -28,8 +28,20 @@ export function UpdateBar() {
     return () => document.removeEventListener("visibilitychange", check);
   }, [registration]);
 
+  // แท็บที่เปิดครั้งแรกไม่มี service worker คุม จึงไม่มี onNeedReload ต้องโหลดใหม่เอง
+  const reloadUncontrolled = () => {
+    const waiting = registration?.waiting;
+    if (!waiting) return location.reload();
+    // แท็บอื่นยังใช้รุ่นเก่า รุ่นใหม่จึงรออยู่ ต้องสั่งให้ทำงานก่อนแล้วจึงโหลด
+    waiting.addEventListener("statechange", () => {
+      if (waiting.state === "activated") location.reload();
+    });
+    void updateServiceWorker();
+  };
+
   const update = () => {
     if (replaced.current) location.reload();
+    else if (navigator.serviceWorker && !navigator.serviceWorker.controller) reloadUncontrolled();
     else {
       chosen.current = true;
       void updateServiceWorker();
