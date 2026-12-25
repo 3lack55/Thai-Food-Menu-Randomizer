@@ -119,6 +119,14 @@ describe("ลากกระบอก", () => {
     swing(5);
     noButton("ข้ามไปดูผล");
   });
+  test("นิ้วอื่นที่มาโดนระหว่างลาก ไม่ขยับและไม่ปล่อยกระบอก", async () => {
+    await open();
+    to("pointerDown", 0, { pointerId: 1 });
+    to("pointerMove", 60, { pointerId: 1 });
+    to("pointerMove", 0, { pointerId: 2, isPrimary: false });
+    to("pointerUp", 0, { pointerId: 2, isPrimary: false });
+    expect(cup().style.getPropertyValue("--tilt")).toBe("12deg");
+  });
   test("ระบบยกเลิกการแตะ กระบอกกลับที่เดิม", async () => {
     await open();
     to("pointerDown", 0);

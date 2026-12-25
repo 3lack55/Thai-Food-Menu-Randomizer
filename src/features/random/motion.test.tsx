@@ -73,6 +73,7 @@ describe("เขย่าเครื่อง", () => {
     await open();
     fireEvent.click(button("จากทุกเมนู"));
     shake();
+    expect(document.querySelector(".dropping")).toBeNull();
     wait(1500);
     expect(title()).toBe(HOME);
     fireEvent.click(button("เสร็จ"));
