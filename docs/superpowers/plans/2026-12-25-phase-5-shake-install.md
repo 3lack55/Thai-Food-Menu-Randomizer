@@ -76,12 +76,12 @@ export function createShakeDetector(): (sample: MotionSample) => boolean; // tru
 export function createDragDetector(x: number, y: number): (x: number, y: number) => boolean;
 ```
 
-- [ ] **Step 1: ย้ายเทสต์แล้วรันให้เห็นว่าไม่ผ่าน**
+- [x] **Step 1: ย้ายเทสต์แล้วรันให้เห็นว่าไม่ผ่าน**
 
 Run: `npx vitest run src/domain/shake.test.ts`
 Expected: FAIL เพราะยังไม่มี `./shake`
 
-- [ ] **Step 2: เขียน `shake.ts`**
+- [x] **Step 2: เขียน `shake.ts`**
 
 - ค่าที่ปรับได้อยู่ต้นไฟล์: `JOLT = 11` m/s², `JOLTS_NEEDED = 4`, `MAX_GAP = 500` ms, `GRAVITY_TIME = 400` ms, `DRAG_SWING = 36` px, `SWINGS_NEEDED = 4`
 - เครื่องที่ไม่มีไจโรไม่ส่ง `acceleration` มาให้ จึงหาแรงโน้มถ่วงเองจาก `accelerationIncludingGravity`:
@@ -94,7 +94,7 @@ gravity += (sample - gravity) * share; // ทำทีละแกน แล้�
 - `jolt` ที่ยาวถึง `JOLT` นับเพิ่มเมื่อทิศตรงข้ามกับครั้งก่อน (dot product < 0) ถ้าห่างจากครั้งก่อนเกิน `MAX_GAP` ให้เริ่มนับ 1 ใหม่
 - การลากนับแยกแกน x กับ y แล้วใช้ค่าที่มากกว่า หนึ่งจังหวะคือขยับอย่างน้อย `DRAG_SWING` จากจุดที่เปลี่ยนทิศล่าสุด
 
-- [ ] **Step 3: ตรวจแล้ว commit**
+- [x] **Step 3: ตรวจแล้ว commit**
 
 Run: `npm test; npm run lint; npm run typecheck`
 Expected: ผ่านทั้งหมด 302 ข้อ
@@ -123,12 +123,12 @@ CupStage: { dropping: boolean; hint: string; onTap: () => void; onShaken: () => 
 ResultView: เพิ่ม saving: boolean และเปลี่ยน onAccept เป็น () => void
 ```
 
-- [ ] **Step 1: ย้ายไฟล์ แล้วรันให้เห็นว่าไม่ผ่าน**
+- [x] **Step 1: ย้ายไฟล์ แล้วรันให้เห็นว่าไม่ผ่าน**
 
 Run: `npx vitest run src/features/random/drop.test.tsx`
 Expected: FAIL เพราะกดแล้วขึ้นผลทันที ไม่มีปุ่ม "ข้ามไปดูผล"
 
-- [ ] **Step 2: เขียน `CupStage`** เป็นปุ่มเดียวที่ครอบ `Cup`
+- [x] **Step 2: เขียน `CupStage`** เป็นปุ่มเดียวที่ครอบ `Cup`
 
 - class: `stage`, `stage held` ตอนลาก, `stage dropping` ตอนไม้ตก
 - ตัวแปร CSS: `--drop` = `${DROP_MS}ms` ตลอดเวลา ส่วนตอนลาก `--tilt` = x/5 ไม่เกิน ±20deg, `--slide` = x/3 ไม่เกิน ±40px, `--lift` = y/3 ไม่เกิน ±30px
@@ -137,7 +137,7 @@ Expected: FAIL เพราะกดแล้วขึ้นผลทันท�
 - ขยับเกิน 8 px ถือว่าลาก `click` ที่ตามมาหลังปล่อยต้องไม่เรียก `onTap` แต่ `click` ที่ `detail === 0` มาจากแป้นพิมพ์และต้องเรียกเสมอ
 - ลากครบแล้วล้างสถานะการลากก่อนเรียก `onShaken`
 
-- [ ] **Step 3: ต่อเข้า `RandomScreen`**
+- [x] **Step 3: ต่อเข้า `RandomScreen`**
 
 - `dropping` เป็น state ของหน้านี้ ครบ `DROP_MS` แล้วจึงเรียก `spinSession`
 - ปุ่มสุ่ม การแตะกระบอก และปุ่มขอใหม่ใช้ฟังก์ชันเดียวกัน: ถ้าไม้กำลังตกหรือ `matchMedia("(prefers-reduced-motion: reduce)").matches` ให้ขึ้นผลทันที นอกนั้นให้ไม้ตก การลากให้ไม้ตกเสมอ
@@ -146,7 +146,7 @@ Expected: FAIL เพราะกดแล้วขึ้นผลทันท�
 - ย้าย `saving` จาก `ResultView` มาไว้ที่นี่ Task 3 ต้องใช้
 - ข้อความบนกระบอก: "แตะหรือลากกระบอกไปมา"
 
-- [ ] **Step 4: ตรวจแล้ว commit**
+- [x] **Step 4: ตรวจแล้ว commit**
 
 Run: `npm test; npm run lint; npm run typecheck`
 Expected: ผ่านทั้งหมด 315 ข้อ
@@ -176,19 +176,19 @@ export function useShake(active: boolean, onShake: () => void): boolean; // true
 RandomScreen, SettingsScreen: เพิ่ม motion: Motion
 ```
 
-- [ ] **Step 1: ย้ายเทสต์แล้วรันให้เห็นว่าไม่ผ่าน**
+- [x] **Step 1: ย้ายเทสต์แล้วรันให้เห็นว่าไม่ผ่าน**
 
 Run: `npx vitest run src/features/random/motion.test.tsx`
 Expected: FAIL เพราะเขย่าแล้วไม่สุ่ม
 
-- [ ] **Step 2: เขียน `motion.ts`**
+- [x] **Step 2: เขียน `motion.ts`**
 
 - ไม่มี `DeviceMotionEvent` = `unavailable`, ไม่มี `requestPermission` = `granted`
 - มี `requestPermission` ให้เริ่มที่ `unavailable` แล้วเรียกหนึ่งครั้งใน effect: ตอบ `granted`/`denied` ใช้ตามนั้น, `prompt` หรือ promise ถูกปฏิเสธ = `ask`
 - `request` เรียกจาก `onClick` โดยตรง ห้ามมี `await` ก่อนเรียก ไม่ได้ `granted` หรือเกิด error = `denied`
 - `useShake` ส่ง `accelerationIncludingGravity` กับ `performance.now()` เข้า detector ข้ามเหตุการณ์ที่แกนใดเป็น `null` และเลิกฟังเมื่อออกจากหน้า
 
-- [ ] **Step 3: ต่อเข้าหน้าสุ่มและตั้งค่า**
+- [x] **Step 3: ต่อเข้าหน้าสุ่มและตั้งค่า**
 
 - ฟังเมื่อ `shakeEnabled` และ `access === "granted"`
 - ไม่ทำอะไรเมื่อไม้กำลังตก, ยังไม่ครบ 2000 ms หลังขึ้นผล (วัดด้วย `performance.now()`), หรือมี `dialog[open]`
@@ -197,7 +197,7 @@ Expected: FAIL เพราะเขย่าแล้วไม่สุ่ม
 - ตั้งค่า: ช่องติ๊ก "เขย่าเครื่องเพื่อสุ่ม" ต่อจากจำนวนวันพัก เปิดแล้วถ้า `ask` ให้เรียก `request` ก่อนบันทึก
 - ถ้า `denied` และเปิดการเขย่าไว้ แสดง `role="status"`: "เครื่องไม่ให้ใช้เซนเซอร์ ถ้าเปลี่ยนใจให้ปิดแอปแล้วเปิดใหม่ ระหว่างนี้แตะหรือลากกระบอกแทนได้"
 
-- [ ] **Step 4: ตรวจแล้ว commit**
+- [x] **Step 4: ตรวจแล้ว commit**
 
 Run: `npm test; npm run lint; npm run typecheck`
 Expected: ผ่านทั้งหมด 327 ข้อ
@@ -225,20 +225,20 @@ InstallScreen: { onSkip: () => void }
 UpdateBar: ไม่รับ props ใช้ useRegisterSW จาก "virtual:pwa-register/react"
 ```
 
-- [ ] **Step 1: ติดตั้ง `npm i -D vite-plugin-pwa@^2.0.0` ย้ายเทสต์ แล้วรันให้เห็นว่าไม่ผ่าน**
+- [x] **Step 1: ติดตั้ง `npm i -D vite-plugin-pwa@^2.0.0` ย้ายเทสต์ แล้วรันให้เห็นว่าไม่ผ่าน**
 
 `npm audit` จะเตือน `glob`/`minimatch` ที่ `workbox-build` ใช้ตอน build เท่านั้น ไม่ได้อยู่ในแอป ห้ามใช้ `npm audit fix --force` เพราะจะถอยรุ่นปลั๊กอิน
 
-- [ ] **Step 2: ตั้งค่า**
+- [x] **Step 2: ตั้งค่า**
 
 - `vite.config.ts`: `base` และ `VitePWA({ registerType: "prompt", manifest, workbox: { globPatterns: ["**/*.{js,css,html,svg,png,woff2}"] } })`
 - manifest: `name` "สุ่มเมนูอาหารไทย", `short_name` "สุ่มเมนู", `description` "สุ่มเมนูอาหารไทยแบบเซียมซี ใช้ออฟไลน์ได้", `lang` "th", `display` "standalone", `background_color` และ `theme_color` "#FFFFFF", ไอคอน `icon-192.png`, `icon-512.png` และ `icon-maskable-512.png` (`purpose: "maskable"`)
 - `tsconfig.json`: เพิ่ม `vite-plugin-pwa/react` ใน `types`
 - `index.html`: แทน `data:,` ด้วย `/icon.svg`, เพิ่ม `apple-touch-icon` และ `theme-color` สว่าง `#FFFFFF` มืด `#18221C` อย่าใส่ `viewport-fit=cover`
 
-- [ ] **Step 3: เขียน `InstallScreen`** แสดงก่อนหน้าถามครั้งแรกเมื่อ `shouldInstall()` และยังไม่ผ่านหน้าถาม ข้อความตาม `screens.png` กดข้ามแล้วไปหน้าถาม ไม่ต้องจำลงเครื่อง
+- [x] **Step 3: เขียน `InstallScreen`** แสดงก่อนหน้าถามครั้งแรกเมื่อ `shouldInstall()` และยังไม่ผ่านหน้าถาม ข้อความตาม `screens.png` กดข้ามแล้วไปหน้าถาม ไม่ต้องจำลงเครื่อง
 
-- [ ] **Step 4: เขียน `UpdateBar`**
+- [x] **Step 4: เขียน `UpdateBar`**
 
 - แสดงเมื่อ `needRefresh` เป็นจริง: `role="status"` "มีแอปรุ่นใหม่" กับปุ่ม "อัปเดต"
 - `onNeedReload` เกิดในทุกแท็บเมื่อแท็บใดแท็บหนึ่งกดอัปเดต ให้ `location.reload()` เฉพาะแท็บที่ผู้ใช้กด แท็บอื่นจำไว้ แล้วโหลดใหม่เมื่อผู้ใช้กดปุ่มในแท็บนั้น
@@ -246,7 +246,7 @@ UpdateBar: ไม่รับ props ใช้ useRegisterSW จาก "virtual:p
 - render ใน `main.tsx` เหนือหน้าจอทุกแบบ รวมหน้าที่เปิดฐานข้อมูลไม่ได้
 - `app.css`: `#root` เป็น flex แนวตั้งสูง `100dvh` ส่วน `.app` เป็น `flex: 1; min-height: 0; width: 100%` แถบอัปเดตจึงไม่ดันแถบล่างหลุดจอ
 
-- [ ] **Step 5: ตรวจแล้ว commit**
+- [x] **Step 5: ตรวจแล้ว commit**
 
 Run: `npm test; npm run lint; npm run build`
 Expected: ผ่านทั้งหมด 335 ข้อ และ build สร้าง `dist/sw.js` กับ `dist/manifest.webmanifest`
@@ -263,13 +263,13 @@ git commit -m "feat: install, work offline and offer updates"
 **Files:**
 - Move: `workflows/deploy.yml` ไปที่ `.github/workflows/deploy.yml`
 
-- [ ] **Step 1: ย้ายไฟล์** `phase-5-files/` ต้องไม่เหลือไฟล์
-- [ ] **Step 2: รันคำสั่งเดียวกับ workflow ในเครื่อง**
+- [x] **Step 1: ย้ายไฟล์** `phase-5-files/` ต้องไม่เหลือไฟล์
+- [x] **Step 2: รันคำสั่งเดียวกับ workflow ในเครื่อง**
 
 Run: `npm ci; npm test; npm run lint; npm run build`
 Expected: ผ่านทั้งหมด
 
-- [ ] **Step 3: commit** ห้าม push
+- [x] **Step 3: commit** ห้าม push
 
 ```bash
 git add -A .github docs/superpowers/plans/phase-5-files
@@ -283,14 +283,14 @@ git commit -m "ci: test and deploy to github pages"
 **Files:**
 - Modify: `docs/thai-menu-randomizer-plan.md`, แผนนี้
 
-- [ ] **Step 1: เปิด build ใน Chrome** (`npm run build` แล้ว `npx vite preview`)
+- [x] **Step 1: เปิด build ใน Chrome** (`npm run build` แล้ว `npx vite preview`)
   - จอ 360 × 640 และ 390 × 844: ไม่มีอะไรล้น ปุ่มไม่เล็กกว่า 44 × 44 px และหน้าตาตรงกับ `screens.png` ทั้งธีมสว่างและมืด
   - ไม้ตกหน้ากระบอก ใช้เวลาไม่เกิน 1.5 วินาที ลากด้วยเมาส์และด้วยการแตะได้ ปล่อยก่อนถึงแล้วไม่สุ่ม
   - จำลอง `devicemotion` แล้วเขย่าได้ และจำลอง iPhone ที่ต้องแตะก่อนได้ทั้งตอนอนุญาตและปฏิเสธ
   - ปิดเซิร์ฟเวอร์แล้วรีเฟรช: ใช้ได้ทุกแท็บ ภาพและตัวอักษรครบ
   - build ใหม่ทับ: ขึ้นแถบอัปเดต ไม่รีเฟรชเอง กดแล้วได้รุ่นใหม่และข้อมูลยังอยู่ ลองทั้งแท็บเดียวและสองแท็บ
   - ไม่มีคำขอไปเว็บอื่น และ Console ไม่มี error
-- [ ] **Step 2: ผู้ลงมือหยุดที่นี่** commit `docs: record phase 5 checks` ติ๊กเฉพาะข้อที่ตรวจแล้วจริง ห้ามติ๊กข้อที่ต้องใช้เว็บจริงหรือมือถือจริง
+- [x] **Step 2: ผู้ลงมือหยุดที่นี่** commit `docs: record phase 5 checks` ติ๊กเฉพาะข้อที่ตรวจแล้วจริง ห้ามติ๊กข้อที่ต้องใช้เว็บจริงหรือมือถือจริง
 - [ ] **Step 3: ผู้ตรวจ** ตรวจอิสระแล้ว push รอ workflow สีเขียว จากนั้นเปิด https://3lack55.github.io/Thai-Food-Menu-Randomizer/ แล้วรีเฟรช ต้องไม่เจอ 404 และใช้ออฟไลน์ได้
 - [ ] **Step 4: เจ้าของลองบนเครื่องจริง**
   - **Android (Chrome):** ติดตั้งจากเมนูจุดสามจุด, เขย่าแล้วไม้ตก, เดินถือเครื่องแล้วไม่สุ่มเอง, เปิดโหมดเครื่องบินแล้วใช้ได้ครบ
