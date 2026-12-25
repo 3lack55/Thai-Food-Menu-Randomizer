@@ -75,7 +75,11 @@ export function RandomScreen({
     if (dropping || window.matchMedia("(prefers-reduced-motion: reduce)").matches) reveal();
     else drop();
   };
-  const land = useEffectEvent(reveal);
+  const land = useEffectEvent(() => {
+    // เปิดแผ่นระหว่างไม้ตกถือว่ายังไม่ได้สุ่ม ไม่เช่นนั้นแผ่นจะหายไปแล้วโผล่กลับมาตอนเริ่มใหม่
+    if (document.querySelector("dialog[open]")) setDropping(false);
+    else reveal();
+  });
   const shakeOn = snapshot.settings.shakeEnabled && motion.access === "granted";
   const sensed = useShake(shakeOn, () => {
     const tooSoon = performance.now() - shownAt.current < SHAKE_COOLDOWN;
