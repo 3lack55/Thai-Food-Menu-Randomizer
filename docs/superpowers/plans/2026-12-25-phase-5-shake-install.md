@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**สถานะ:** รอเจ้าของตรวจ
+**สถานะ:** เจ้าของอนุมัติแล้ว กำลังลงมือ
 
 **Goal:** เขย่ามือถือหรือลากกระบอกแล้วไม้เซียมซีตกลงมา ติดตั้งแอปลงหน้าจอหลักได้ ใช้ออฟไลน์ได้ และเปิดจาก GitHub Pages ได้จริง
 
