@@ -3,7 +3,7 @@ import type { Collection, CustomIngredient, HistoryEntry, MenuItem, Settings } f
 import { mergeSeed, type SeedMenu } from "./seed";
 import { SEED_MENUS, SEED_VERSION } from "./seedMenus";
 
-// ทุกโปรเจกต์บน GitHub Pages ของบัญชีเดียวกันใช้ origin ร่วมกัน ชื่อจึงต้องเฉพาะกับแอปนี้
+// ห้ามเปลี่ยนชื่อ ข้อมูลเดิมในเครื่องผู้ใช้จะหาย
 export const DATABASE_NAME = "thai-food-menu-randomizer";
 
 export type SettingsRecord = Settings & { key: "settings" }; // มีแถวเดียว
