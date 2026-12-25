@@ -1,6 +1,7 @@
 import { StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { App, Message } from "./App";
+import { installedTheme } from "./appearance";
 import { AppDatabase, prepareDatabase } from "./data/db";
 import { UpdateBar } from "./features/update/UpdateBar";
 // ตัวอักษรอยู่ในแอป จึงใช้ออฟไลน์ได้และไม่เรียกเว็บอื่น
@@ -36,7 +37,7 @@ function show(screen: ReactNode) {
 async function start() {
   show(<Message text="กำลังเตรียมเมนู" />);
   try {
-    await prepareDatabase(db);
+    await prepareDatabase(db, undefined, undefined, installedTheme(location.search));
     show(<App db={db} />);
   } catch (error) {
     console.error(error);

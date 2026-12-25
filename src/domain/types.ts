@@ -55,6 +55,7 @@ export type Settings = {
   onboarded: boolean; // เคยผ่านหรือข้ามหน้าถามครั้งแรกแล้ว
   seedVersion: number;
   theme: Theme; // สีของแอป
+  darkMode: boolean;
 };
 export type Theme = (typeof THEMES)[number];
 

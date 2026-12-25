@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from "dexie";
-import type { Collection, CustomIngredient, HistoryEntry, MenuItem, Settings } from "../domain/types";
+import type { Collection, CustomIngredient, HistoryEntry, MenuItem, Settings, Theme } from "../domain/types";
 import { mergeSeed, type SeedMenu } from "./seed";
 import { SEED_MENUS, SEED_VERSION } from "./seedMenus";
 
@@ -16,6 +16,7 @@ export const DEFAULT_SETTINGS: Settings = {
   onboarded: false,
   seedVersion: 0,
   theme: "pandan",
+  darkMode: false,
 };
 
 export class AppDatabase extends Dexie {
@@ -42,9 +43,14 @@ export function prepareDatabase(
   db: AppDatabase,
   seedMenus: SeedMenu[] = SEED_MENUS,
   seedVersion: number = SEED_VERSION,
+  firstTheme: Theme = DEFAULT_SETTINGS.theme, // ใช้เฉพาะตอนยังไม่มีการตั้งค่า
 ): Promise<void> {
   return db.transaction("rw", db.menus, db.settings, async () => {
-    const settings: SettingsRecord = (await db.settings.get("settings")) ?? { ...DEFAULT_SETTINGS, key: "settings" };
+    const settings: SettingsRecord = (await db.settings.get("settings")) ?? {
+      ...DEFAULT_SETTINGS,
+      theme: firstTheme,
+      key: "settings",
+    };
     // แอปรุ่นเก่าที่ค้างในแคชต้องไม่ถอยข้อมูลของรุ่นใหม่
     if (settings.seedVersion > seedVersion) return;
     const existing = await db.menus.bulkGet(seedMenus.map((seed) => seed.id));

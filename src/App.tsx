@@ -1,5 +1,6 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useState } from "react";
+import { applyAppearance } from "./appearance";
 import { CollectionsIcon, MenusIcon, RandomIcon, SettingsIcon } from "./components/icons";
 import { SaveNotice, SaveProvider } from "./components/save";
 import type { AppDatabase } from "./data/db";
@@ -39,10 +40,11 @@ export function App({ db, rng = Math.random, now = Date.now }: { db: AppDatabase
   // ไม่ต้องจำลงเครื่อง ตอบหน้าถามแล้วหน้าแนะนำติดตั้งไม่ขึ้นอีก
   const [skippedInstall, setSkippedInstall] = useState(false);
   const theme = snapshot?.settings.theme;
+  const dark = snapshot?.settings.darkMode ?? false;
 
   useEffect(() => {
-    if (theme) document.documentElement.dataset.theme = theme;
-  }, [theme]);
+    if (theme) applyAppearance(theme, dark);
+  }, [theme, dark]);
 
   if (!snapshot) return <Message text="กำลังเตรียมเมนู" />;
   return (
@@ -97,7 +99,7 @@ export function App({ db, rng = Math.random, now = Date.now }: { db: AppDatabase
           </nav>
         </div>
       ) : shouldInstall() && !skippedInstall ? (
-        <InstallScreen onSkip={() => setSkippedInstall(true)} />
+        <InstallScreen db={db} theme={snapshot.settings.theme} onSkip={() => setSkippedInstall(true)} />
       ) : (
         <WelcomeScreen db={db} snapshot={snapshot} />
       )}

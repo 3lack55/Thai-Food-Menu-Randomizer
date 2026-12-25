@@ -1,15 +1,21 @@
 import { useState } from "react";
 import { CaretIcon } from "../../components/icons";
 import { useSave } from "../../components/save";
+import { ThemePicker } from "../../components/ThemePicker";
 import type { AppDatabase } from "../../data/db";
 import { saveSettings, type Snapshot } from "../../data/snapshot";
-import { MAX_REST_DAYS, THEMES, type Theme } from "../../domain/types";
+import { MAX_REST_DAYS } from "../../domain/types";
 import { ExclusionsSheet } from "../exclusions/ExclusionsSheet";
+import { installedOn } from "../install/InstallScreen";
 import type { Motion } from "../random/motion";
 import { BackupSection } from "./BackupSection";
 import { HistorySheet } from "./HistorySheet";
 
-const THEME_LABELS: Record<Theme, string> = { pandan: "ใบเตย", taro: "เผือก", pink: "นมเย็น", tea: "ชาไทย" };
+// เปลี่ยนไอคอนที่ติดตั้งไปแล้วไม่ได้จากในแอป แต่ละระบบมีขั้นตอนของตัวเอง
+const ICON_NOTES = {
+  iphone: "ไอคอนบน iPhone เปลี่ยนตามเองไม่ได้ ถ้าอยากเปลี่ยน ให้สำรองข้อมูลด้านล่างก่อน แล้วลบแอปและติดตั้งใหม่",
+  other: "ไอคอนบนหน้าจอหลักจะเปลี่ยนหลังคุณยืนยันการอัปเดตแอปใน Chrome อาจไม่ขึ้นทันที",
+};
 
 type Props = {
   db: AppDatabase;
@@ -24,6 +30,8 @@ export function SettingsScreen({ db, snapshot, motion, onMealDeleted, now, onRes
   const [sheet, setSheet] = useState<"exclusions" | "history" | null>(null);
   const save = useSave();
   const { history, settings } = snapshot;
+  const installed = installedOn();
+  const iconNote = installed && ICON_NOTES[installed];
 
   return (
     <div className="page">
@@ -68,28 +76,25 @@ export function SettingsScreen({ db, snapshot, motion, onMealDeleted, now, onRes
             เครื่องไม่ให้ใช้เซนเซอร์ ถ้าเปลี่ยนใจให้ปิดแอปแล้วเปิดใหม่ ระหว่างนี้แตะหรือลากกระบอกแทนได้
           </p>
         )}
+        <label className="setting-row">
+          <span>โหมดมืด</span>
+          <input
+            type="checkbox"
+            checked={settings.darkMode}
+            onChange={(event) => {
+              const darkMode = event.target.checked;
+              void save(() => saveSettings(db, { darkMode }));
+            }}
+          />
+        </label>
         <button type="button" className="setting-row" onClick={() => setSheet("history")}>
           <span>ประวัติ</span>
           <span className="muted">{history.length} มื้อ</span>
           <CaretIcon />
         </button>
       </div>
-      <fieldset className="themes">
-        <legend>สีของแอป</legend>
-        {THEMES.map((value) => (
-          // data-theme ที่ label ให้ตัวอย่างสีแสดงสีของตัวเอง
-          <label key={value} className="row" data-theme={value}>
-            <input
-              type="radio"
-              name="theme"
-              checked={settings.theme === value}
-              onChange={() => void save(() => saveSettings(db, { theme: value }))}
-            />
-            <span className="swatch" />
-            {THEME_LABELS[value]}
-          </label>
-        ))}
-      </fieldset>
+      <ThemePicker db={db} theme={settings.theme} />
+      {iconNote && <p className="note">{iconNote}</p>}
       <BackupSection db={db} now={now} onRestored={onRestored} />
 
       {sheet === "exclusions" && <ExclusionsSheet db={db} snapshot={snapshot} onClose={() => setSheet(null)} />}

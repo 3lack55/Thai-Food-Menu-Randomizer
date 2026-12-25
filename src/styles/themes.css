@@ -1,12 +1,13 @@
 /* สีจากแบบที่เจ้าของเลือก ใบเตยเป็นค่าเริ่มต้นก่อนอ่านการตั้งค่า */
-:root, [data-theme="pandan"] { --bg: #FFFFFF; --tint: #E6F3DD; --floor: #C5DFB8; --ink: #233329; --sub: #56685B; --main: #2C7A4B; --on-main: #FFFFFF; --line: #D5E2D0; --warn: #FFF1C9; --warn-ink: #5B3F00; --band: #4FA36C; }
+:root { --bg: #FFFFFF; --tint: #E6F3DD; --floor: #C5DFB8; --ink: #233329; --sub: #56685B; --main: #2C7A4B; --on-main: #FFFFFF; --line: #D5E2D0; --warn: #FFF1C9; --warn-ink: #5B3F00; --band: #4FA36C; }
 [data-theme="taro"] { --bg: #FFFFFF; --tint: #F6E8F9; --floor: #E8CDEF; --ink: #39263F; --sub: #6F5978; --main: #9B3F9A; --on-main: #FFFFFF; --line: #E8D7EC; --warn: #FFF1C9; --warn-ink: #5B3F00; --band: #D596D9; }
 [data-theme="pink"] { --bg: #FFFFFF; --tint: #FDE6EB; --floor: #F5C3CF; --ink: #3F2630; --sub: #775560; --main: #BF3A63; --on-main: #FFFFFF; --line: #F0D5DC; --warn: #FFF1C9; --warn-ink: #5B3F00; --band: #EE8CA6; }
 [data-theme="tea"] { --bg: #FFFFFF; --tint: #FFEBD6; --floor: #F9CDA0; --ink: #3D2A1C; --sub: #765B47; --main: #B4500F; --on-main: #FFFFFF; --line: #F1DDC9; --warn: #FFF1C9; --warn-ink: #5B3F00; --band: #F2A057; }
 
-@media (prefers-color-scheme: dark) {
-  :root, [data-theme="pandan"] { --bg: #18221C; --tint: #26352B; --floor: #1D2A22; --ink: #EDF5EE; --sub: #AFC2B4; --main: #8FD3A4; --on-main: #10301D; --line: #3A4C40; --warn: #4A3B12; --warn-ink: #FFE7A6; --band: #4FA36C; }
-  [data-theme="taro"] { --bg: #211A25; --tint: #33283A; --floor: #28202D; --ink: #F7EFF9; --sub: #CBB9D2; --main: #E6B3EA; --on-main: #3B1240; --line: #493B52; --warn: #4A3B12; --warn-ink: #FFE7A6; --band: #D596D9; }
-  [data-theme="pink"] { --bg: #241A1E; --tint: #38272E; --floor: #2C2024; --ink: #FBEFF2; --sub: #D3B7BF; --main: #FFA9BF; --on-main: #43101F; --line: #4F3841; --warn: #4A3B12; --warn-ink: #FFE7A6; --band: #EE8CA6; }
-  [data-theme="tea"] { --bg: #231C16; --tint: #372B21; --floor: #2B221A; --ink: #FBF2E9; --sub: #D2BDA9; --main: #FFB877; --on-main: #42200A; --line: #4F3F31; --warn: #4A3B12; --warn-ink: #FFE7A6; --band: #F2A057; }
-}
+/* สว่างเป็นค่าเริ่มต้น ไม่ตามเครื่อง only กันเบราว์เซอร์บังคับกลับสีเอง */
+:root { color-scheme: only light; }
+[data-mode="dark"] { color-scheme: dark; }
+[data-mode="dark"] { --bg: #18221C; --tint: #26352B; --floor: #1D2A22; --ink: #EDF5EE; --sub: #AFC2B4; --main: #8FD3A4; --on-main: #10301D; --line: #3A4C40; --warn: #4A3B12; --warn-ink: #FFE7A6; --band: #4FA36C; }
+[data-mode="dark"][data-theme="taro"] { --bg: #211A25; --tint: #33283A; --floor: #28202D; --ink: #F7EFF9; --sub: #CBB9D2; --main: #E6B3EA; --on-main: #3B1240; --line: #493B52; --warn: #4A3B12; --warn-ink: #FFE7A6; --band: #D596D9; }
+[data-mode="dark"][data-theme="pink"] { --bg: #241A1E; --tint: #38272E; --floor: #2C2024; --ink: #FBEFF2; --sub: #D3B7BF; --main: #FFA9BF; --on-main: #43101F; --line: #4F3841; --warn: #4A3B12; --warn-ink: #FFE7A6; --band: #EE8CA6; }
+[data-mode="dark"][data-theme="tea"] { --bg: #231C16; --tint: #372B21; --floor: #2B221A; --ink: #FBF2E9; --sub: #D2BDA9; --main: #FFB877; --on-main: #42200A; --line: #4F3F31; --warn: #4A3B12; --warn-ink: #FFE7A6; --band: #F2A057; }

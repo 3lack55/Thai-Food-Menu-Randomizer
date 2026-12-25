@@ -3,10 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#18221C" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <link rel="icon" href="/icons/pandan.svg" data-themed="/icons/{theme}.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/pandan-apple-180.png" data-themed="/icons/{theme}-apple-180.png" />
+    <link rel="manifest" href="/manifest-pandan.webmanifest" data-themed="/manifest-{theme}.webmanifest" />
+    <script>
+      // ใช้สีที่จำไว้ก่อนวาดหน้าแรก จอไม่วาบขาว และเบราว์เซอร์ไม่เห็นไอคอนสีอื่น ค่าที่จำมาจาก src/appearance.ts
+      try {
+        const { theme, dark, background } = JSON.parse(localStorage.getItem("appearance"));
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.mode = dark ? "dark" : "light";
+        document.querySelector('meta[name="theme-color"]').content = background;
+        for (const link of document.querySelectorAll("link[data-themed]")) link.href = link.dataset.themed.replace("{theme}", theme);
+      } catch {}
+    </script>
     <title>วันนี้กินอะไรดี</title>
   </head>
   <body>

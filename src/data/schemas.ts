@@ -75,6 +75,7 @@ const settingsSchema = z.strictObject({
   onboarded: z.boolean(),
   seedVersion: z.int().min(0),
   theme: z.enum(THEMES),
+  darkMode: z.boolean().default(false), // ไฟล์ที่สำรองก่อนมีโหมดมืดไม่มีช่องนี้
 });
 
 export const backupDataSchema: z.ZodType<BackupData> = z

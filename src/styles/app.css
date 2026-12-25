@@ -2,7 +2,7 @@
 html, body { height: 100%; }
 /* แถบอัปเดตอยู่เหนือแอป ต้องไม่ดันแถบล่างหลุดจอ */
 #root { height: 100dvh; display: flex; flex-direction: column; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 500 16px/1.5 "Anuphan", sans-serif; color-scheme: light dark; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 500 16px/1.5 "Anuphan", sans-serif; }
 h1, h2, h3, p, ul, fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 ul { list-style: none; }
 h1, h2, h3, .primary { font-family: "Mitr", "Anuphan", sans-serif; font-weight: 500; }
@@ -75,7 +75,8 @@ legend { padding: 12px 0 4px; font-weight: 700; color: var(--sub); }
 .menu-list button { flex-shrink: 0; font-size: 15px; }
 
 .themes label { display: flex; align-items: center; gap: 12px; min-height: 56px; font-size: 17px; }
-.swatch { width: 40px; height: 40px; border-radius: 14px; background: linear-gradient(135deg, var(--tint) 50%, var(--main) 50%); border: 1px solid var(--line); }
+.themes { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+.themes img { width: 44px; height: 44px; }
 
 .tabs { display: flex; min-height: 64px; padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--line); }
 .tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: var(--sub); font-size: 13px; }

@@ -24,7 +24,7 @@ beforeEach(async () => {
   await db.customIngredients.add({ id: "k", name: "ผักชี" });
   await db.settings.update("settings", {
     exclusions: [allergy("shrimp", { allowedSeasonings: ["shrimp_paste"], onMayContain: "ask" }), allergy("egg", custom)],
-    theme: "tea", restDays: 0, onboarded: true, pickedMenuIds: ["mine"],
+    theme: "tea", darkMode: true, restDays: 0, onboarded: true, pickedMenuIds: ["mine"],
   });
 });
 afterEach(async () => {
@@ -49,6 +49,11 @@ describe("สำรองแล้วกู้คืน", () => {
     delete old.theme;
     await db.settings.put(old as SettingsRecord);
     expect(readBackup(await createBackup(db))).toMatchObject({ settings: { theme: "pandan" } });
+  });
+  test("ไฟล์ที่สำรองก่อนมีโหมดมืด ยังกู้คืนได้และได้โหมดสว่าง", async () => {
+    const file = JSON.parse(await createBackup(db)) as { data: { settings: Partial<SettingsRecord> } };
+    delete file.data.settings.darkMode;
+    expect(readBackup(JSON.stringify(file))).toMatchObject({ settings: { theme: "tea", darkMode: false } });
   });
   test("ไฟล์จากชุดตั้งต้นรุ่นก่อน ได้เมนูที่ขาดและแท็กล่าสุด แต่ของที่ผู้ใช้แก้ยังอยู่", async () => {
     const data = readBackup(await createBackup(db)) as BackupData;

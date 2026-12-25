@@ -7,24 +7,8 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "prompt",
-      manifest: {
-        id: "/",
-        start_url: "/",
-        scope: "/",
-        name: "วันนี้กินอะไรดี",
-        short_name: "กินอะไรดี",
-        description: "สุ่มเมนูอาหารไทยแบบเซียมซี ใช้ออฟไลน์ได้",
-        lang: "th",
-        display: "standalone",
-        background_color: "#FFFFFF",
-        theme_color: "#FFFFFF",
-        icons: [
-          { src: "icon-192.png", sizes: "192x192", type: "image/png" },
-          { src: "icon-512.png", sizes: "512x512", type: "image/png" },
-          { src: "icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
-        ],
-      },
-      workbox: { globPatterns: ["**/*.{js,css,html,svg,png,woff2}"] },
+      manifest: false, // มีสี่ไฟล์ตามสีของแอปใน public/ เลือกใช้ใน src/appearance.ts
+      workbox: { globPatterns: ["**/*.{js,css,html,svg,woff2}"] },
     }),
   ],
   test: {

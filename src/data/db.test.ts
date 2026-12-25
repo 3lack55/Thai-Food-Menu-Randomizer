@@ -35,6 +35,14 @@ test("ปิดแล้วเปิดใหม่ ข้อมูลของ�
   expect((await db.settings.get("settings"))?.restDays).toBe(7);
 });
 
+test("สีจากตอนติดตั้งใช้เฉพาะครั้งแรก ไม่ทับสีที่เลือกทีหลัง", async () => {
+  await prepareDatabase(db, undefined, undefined, "taro");
+  expect(await db.settings.get("settings")).toMatchObject({ theme: "taro", darkMode: false });
+  await db.settings.update("settings", { theme: "tea" });
+  await prepareDatabase(db, undefined, undefined, "taro");
+  expect((await db.settings.get("settings"))?.theme).toBe("tea");
+});
+
 test("อัปเดตชุดตั้งต้น แก้แท็กที่ผิดและเพิ่มเมนูใหม่ โดยไม่ทับที่ผู้ใช้แก้", async () => {
   await prepareDatabase(db, [seed("seed-a"), seed("seed-b")], 1);
   await db.menus.update("seed-a", { name: "ชื่อของฉัน", editedFields: ["name"] });

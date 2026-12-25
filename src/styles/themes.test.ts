@@ -4,10 +4,14 @@ import { describe, expect, test } from "vitest";
 import { THEMES } from "../domain/types";
 
 const css = readFileSync(new URL("./themes.css", import.meta.url), "utf8");
-const [light = "", dark = ""] = css.split("@media (prefers-color-scheme: dark)");
+const LIGHT = { pandan: ":root", taro: '[data-theme="taro"]', pink: '[data-theme="pink"]', tea: '[data-theme="tea"]' };
+const DARK = {
+  pandan: '[data-mode="dark"]', taro: '[data-mode="dark"][data-theme="taro"]',
+  pink: '[data-mode="dark"][data-theme="pink"]', tea: '[data-mode="dark"][data-theme="tea"]',
+};
 
-function colors(block: string, theme: string): Record<string, string> {
-  const body = block.split(`[data-theme="${theme}"]`)[1]?.match(/\{([^}]*)\}/)?.[1] ?? "";
+function colors(selector: string): Record<string, string> {
+  const body = css.split("\n").find((line) => line.startsWith(`${selector} { --bg`)) ?? "";
   return Object.fromEntries([...body.matchAll(/--([\w-]+):\s*(#[0-9A-Fa-f]{6})/g)].map(([, name, hex]) => [name!, hex!]));
 }
 function luminance(hex: string): number {
@@ -24,9 +28,13 @@ function contrast(a: string, b: string): number {
 
 const PAIRS = [["ink", "bg"], ["ink", "tint"], ["sub", "bg"], ["main", "bg"], ["on-main", "main"], ["warn-ink", "warn"]] as const;
 
-describe.each([["สว่าง", light], ["มืด", dark]])("ธีม%s", (_, block) => {
+test("สว่างหรือมืดตามที่เลือกในแอป ไม่ตามเครื่อง", () => {
+  expect(css).not.toContain("prefers-color-scheme");
+});
+
+describe.each([["สว่าง", LIGHT], ["มืด", DARK]])("ธีม%s", (_, selectors) => {
   test.each([...THEMES])("%s อ่านออกทุกคู่สี", (theme) => {
-    const palette = colors(block, theme);
+    const palette = colors(selectors[theme]);
     for (const [text, background] of PAIRS) {
       expect(contrast(palette[text]!, palette[background]!), `${text} บน ${background}`).toBeGreaterThanOrEqual(4.5);
     }

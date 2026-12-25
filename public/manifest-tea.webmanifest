@@ -1,0 +1,30 @@
+{
+  "name": "วันนี้กินอะไรดี",
+  "short_name": "กินอะไรดี",
+  "description": "สุ่มเมนูอาหารไทยแบบเซียมซี ใช้ออฟไลน์ได้",
+  "lang": "th",
+  "id": "/",
+  "start_url": "/?theme=tea",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    {
+      "src": "/icons/tea-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/tea-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/tea-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
