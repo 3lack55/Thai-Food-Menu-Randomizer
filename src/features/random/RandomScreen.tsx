@@ -9,7 +9,8 @@ import { buildLabel, CATEGORY_SHORT_LABELS } from "../../domain/label";
 import { NO_FILTERS, type Filters } from "../../domain/pick";
 import { canReroll } from "../../domain/round";
 import type { Category, Rng } from "../../domain/types";
-import { CupStage, DROP_MS } from "./CupStage";
+import { SHAKE_FULL, SHAKE_PAUSE } from "../../domain/shake";
+import { CupStage, DROP_MS, reducedMotion, REST, RISEN, swingCup, type Scene } from "./CupStage";
 import { CutMenusSheet } from "./CutMenusSheet";
 import { FilterBar } from "./FilterBar";
 import { MenuPickerSheet } from "./MenuPickerSheet";
@@ -31,6 +32,7 @@ export type RandomScreenProps = {
   motion: Motion;
 };
 
+const FORCE_PX = 6; // px ที่กระบอกขยับต่อแรงเขย่า 1 m/s²
 const SHAKE_COOLDOWN = 2000; // ms หลังขึ้นผล คนที่เขย่าค้างอยู่จึงไม่เสียสิทธิ์ขอใหม่
 
 const EMPTY_TEXTS = {
@@ -50,11 +52,13 @@ export function RandomScreen({
   motion,
 }: RandomScreenProps) {
   const [sheet, setSheet] = useState<"scope" | "picker" | "cut" | "exclusions" | null>(null);
-  const [dropping, setDropping] = useState(false);
+  const [scene, setScene] = useState<Scene>(REST);
   const [saving, setSaving] = useState(false);
   const scopeButton = useRef<HTMLButtonElement>(null);
+  const stage = useRef<HTMLButtonElement>(null);
   const shownAt = useRef(-Infinity);
   const save = useSave();
+  const dropping = scene.kind === "dropping";
   const session = activeSession(stored, snapshot);
   const pool = poolOf(session, snapshot, now());
   const menu = currentMenu(session, snapshot);
@@ -63,42 +67,59 @@ export function RandomScreen({
     pool.fresh.length > 0 && (!result || (session.mealId === null && !saving && canReroll(session.round)));
   // สุ่มจริงตอนไม้ถึงพื้น ออกจากหน้ากลางทางจึงไม่เสียสิทธิ์ขอใหม่
   const reveal = () => {
-    setDropping(false);
+    setScene(REST);
     shownAt.current = performance.now();
     onSession((current) => spinSession(current, snapshot, rng, now()));
   };
   const drop = () => {
-    if (canSpin) setDropping(true);
+    if (canSpin) setScene({ kind: "dropping", shaken: false });
+  };
+  // ไม้โผล่ขึ้นตามจังหวะที่เขย่าหรือลากจริง ครบแล้วจึงตก
+  const shake = (progress: number) => {
+    if (!canSpin || dropping) return;
+    if (progress >= 1) setScene({ kind: "dropping", shaken: true });
+    else setScene(progress > 0 ? { kind: "shaking", progress } : REST);
   };
   // ปุ่มสุ่ม การแตะกระบอก และปุ่มขอใหม่ กดซ้ำระหว่างไม้ตกคือข้าม
   const spinOrSkip = () => {
-    if (dropping || window.matchMedia("(prefers-reduced-motion: reduce)").matches) reveal();
+    if (dropping || reducedMotion()) reveal();
     else drop();
   };
   const land = useEffectEvent(() => {
     // เปิดแผ่นระหว่างไม้ตกถือว่ายังไม่ได้สุ่ม ไม่เช่นนั้นแผ่นจะหายไปแล้วโผล่กลับมาตอนเริ่มใหม่
-    if (document.querySelector("dialog[open]")) setDropping(false);
+    if (document.querySelector("dialog[open]")) setScene(REST);
     else reveal();
   });
   const shakeOn = snapshot.settings.shakeEnabled && motion.access === "granted";
-  const sensed = useShake(shakeOn, () => {
-    const tooSoon = performance.now() - shownAt.current < SHAKE_COOLDOWN;
-    // เปิดแผ่นอยู่ต้องไม่สุ่มข้างหลัง
-    if (!dropping && !tooSoon && !document.querySelector("dialog[open]")) drop();
+  const sensed = useShake(shakeOn, {
+    blocked: () => {
+      const tooSoon = performance.now() - shownAt.current < SHAKE_COOLDOWN;
+      // เปิดแผ่นอยู่ต้องไม่สุ่มข้างหลัง
+      return tooSoon || document.querySelector("dialog[open]") !== null;
+    },
+    onShake: (count) => shake(count / SHAKE_FULL),
+    onMove: (x, y) => {
+      if (stage.current && scene.kind !== "rest" && !reducedMotion()) swingCup(stage.current, x * FORCE_PX, y * FORCE_PX);
+    },
   });
 
   useEffect(() => {
-    if (!dropping) return;
-    const timer = setTimeout(() => land(), DROP_MS);
+    if (scene.kind === "rest") return;
+    // เลิกเขย่ากลางทาง กระบอกหดกลับและยังไม่ได้สุ่ม
+    if (scene.kind === "shaking") {
+      const timer = setTimeout(() => setScene(REST), SHAKE_PAUSE);
+      return () => clearTimeout(timer);
+    }
+    const timer = setTimeout(() => land(), scene.shaken ? DROP_MS * (1 - RISEN) : DROP_MS);
     return () => clearTimeout(timer);
-  }, [dropping]);
+  }, [scene]);
 
   const hint = shakeOn && sensed ? "เขย่าเครื่อง หรือแตะกระบอก" : "แตะหรือลากกระบอกไปมา";
-  const cup = <CupStage dropping={dropping} hint={hint} onTap={spinOrSkip} onShaken={drop} />;
+  const cup = <CupStage stage={stage} scene={scene} hint={hint} onTap={spinOrSkip} onShake={shake} />;
 
   if (menu && result) {
-    // ขอใหม่: ซ่อนผลเดิมระหว่างไม้ตก จะได้กดรับไม่ได้
-    if (dropping) return <div className="home">{cup}</div>;
+    // ขอใหม่: ซ่อนผลเดิมระหว่างเขย่าและไม้ตก จะได้กดรับไม่ได้ เลิกเขย่าแล้วผลเดิมกลับมา
+    if (scene.kind !== "rest") return <div className="home">{cup}</div>;
     const accept = async () => {
       setSaving(true);
       await save(async () => {

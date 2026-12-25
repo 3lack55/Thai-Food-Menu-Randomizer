@@ -1,24 +1,83 @@
-import { useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent, type RefObject } from "react";
 import { Cup } from "../../components/Cup";
-import { createDragDetector } from "../../domain/shake";
+import { createDragMeter, DRAG_FULL } from "../../domain/shake";
 
 export const DROP_MS = 1300;
+export const RISEN = 0.4; // ส่วนแรกของการตกที่ไม้โผล่ขึ้น การเขย่าทำส่วนนี้ไปแล้ว ต้องตรงกับ stick-fall ใน motion.css
 const DRAG_SLOP = 8; // px นิ้วขยับไม่เกินนี้ยังเป็นการแตะ
+const GROW_MS = 220;
 
-type Props = { dropping: boolean; hint: string; onTap: () => void; onShaken: () => void };
-type Drag = { pointerId: number; x: number; y: number; detect: (x: number, y: number) => boolean };
+// progress 0 ถึง 1 คือไม้โผล่ขึ้นมาแค่ไหน
+export type Scene = { kind: "rest" } | { kind: "shaking"; progress: number } | { kind: "dropping"; shaken: boolean };
+export const REST: Scene = { kind: "rest" };
 
+type Props = {
+  stage: RefObject<HTMLButtonElement | null>;
+  scene: Scene;
+  hint: string;
+  onTap: () => void;
+  onShake: (progress: number) => void; // 0 คือปล่อยมือ
+};
+type Drag = { pointerId: number; x: number; y: number; count: number; read: (x: number, y: number) => number };
+
+export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const within = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
 
-export function CupStage({ dropping, hint, onTap, onShaken }: Props) {
+// ตั้งค่าตรงที่ element เพราะเซนเซอร์ส่งมาถี่กว่าที่ควรวาดหน้าจอใหม่ทั้งหน้า ระยะเป็น px
+export function swingCup({ style }: HTMLElement, x: number, y: number) {
+  style.setProperty("--tilt", `${within(x / 5, 20)}deg`);
+  style.setProperty("--slide", `${within(x / 2, 70)}px`);
+  style.setProperty("--lift", `${within(y / 2, 60)}px`);
+}
+function settleCup({ style }: HTMLElement) {
+  for (const name of ["--tilt", "--slide", "--lift"]) style.removeProperty(name);
+}
+
+type Boxes = { stage: DOMRect; cup: DOMRect };
+// ขยายจากกรอบเดิมไปเต็มจอ หรือหดกลับ ไม่มีกรอบเดิมคือเพิ่งขึ้นมาทับหน้าผล
+function animateSize(stage: Element, cup: Element, before: Boxes | null, after: Boxes, full: boolean) {
+  const timing = { duration: GROW_MS, easing: "ease-out" };
+  if (!before) {
+    stage.animate([{ opacity: 0 }, { opacity: 1 }], timing);
+    cup.animate([{ scale: 0.6 }, { scale: 1 }], timing);
+    return;
+  }
+  // จุดหมุนของกระบอกใน motion.css อยู่ที่ 50% 90%
+  const x = before.cup.x + before.cup.width / 2 - (after.cup.x + after.cup.width / 2);
+  const y = before.cup.y + before.cup.height * 0.9 - (after.cup.y + after.cup.height * 0.9);
+  const scale = before.cup.height / after.cup.height;
+  cup.animate([{ translate: `${x}px ${y}px`, scale }, { translate: "0 0", scale: 1 }], timing);
+  if (!full) return;
+  const { top, right, bottom, left } = before.stage;
+  const from = `inset(${top}px ${after.stage.right - right}px ${after.stage.bottom - bottom}px ${left}px round 28px)`;
+  stage.animate([{ clipPath: from }, { clipPath: "inset(0 round 0)" }], timing);
+}
+
+export function CupStage({ stage, scene, hint, onTap, onShake }: Props) {
   const drag = useRef<Drag | null>(null);
   const dragged = useRef(false); // เบราว์เซอร์ส่ง click ตามมาหลังปล่อย ถ้าลากมาต้องไม่นับเป็นการแตะ
-  const [offset, setOffset] = useState<{ x: number; y: number } | null>(null);
-  const held = dropping ? null : offset;
+  const boxes = useRef<Boxes | null>(null);
+  const wasFull = useRef(false);
+  const dropping = scene.kind === "dropping";
+  const full = scene.kind !== "rest";
+
+  // วัดทุกครั้งที่วาด จึงรู้กรอบก่อนขยาย
+  useLayoutEffect(() => {
+    const element = stage.current!;
+    const cup = element.querySelector(".cup")!;
+    const before = boxes.current;
+    const after = { stage: element.getBoundingClientRect(), cup: cup.getBoundingClientRect() };
+    boxes.current = after;
+    if (wasFull.current === full) return;
+    wasFull.current = full;
+    if (!full && !drag.current) settleCup(element);
+    if (!reducedMotion()) animateSize(element, cup, before, after, full);
+  });
 
   const release = () => {
     drag.current = null;
-    setOffset(null);
+    settleCup(stage.current!);
+    if (scene.kind === "shaking") onShake(0);
   };
 
   const onPointerDown = (event: PointerEvent<HTMLButtonElement>) => {
@@ -26,20 +85,19 @@ export function CupStage({ dropping, hint, onTap, onShaken }: Props) {
     if (!isPrimary || button !== 0) return;
     event.currentTarget.setPointerCapture(pointerId);
     dragged.current = false;
-    drag.current = { pointerId, x, y, detect: createDragDetector(x, y) };
+    drag.current = { pointerId, x, y, count: 0, read: createDragMeter(x, y) };
   };
 
-  const onPointerMove = ({ pointerId, clientX, clientY }: PointerEvent) => {
+  const onPointerMove = ({ pointerId, clientX, clientY, currentTarget }: PointerEvent<HTMLButtonElement>) => {
     const start = drag.current;
     if (!start || start.pointerId !== pointerId) return;
     const x = clientX - start.x;
     const y = clientY - start.y;
     if (Math.hypot(x, y) > DRAG_SLOP) dragged.current = true;
-    if (dropping) return;
-    if (start.detect(clientX, clientY)) {
-      release();
-      onShaken();
-    } else if (dragged.current) setOffset({ x, y });
+    if (dragged.current) swingCup(currentTarget, x, y);
+    const count = start.read(clientX, clientY);
+    if (count > start.count) onShake(count / DRAG_FULL);
+    start.count = count;
   };
 
   const onPointerEnd = ({ pointerId }: PointerEvent) => {
@@ -51,19 +109,17 @@ export function CupStage({ dropping, hint, onTap, onShaken }: Props) {
     if (event.detail === 0 || !dragged.current) onTap();
   };
 
+  const className = ["stage", full && "full", dropping && "dropping", dropping && scene.shaken && "shaken"];
   const style = {
     "--drop": `${DROP_MS}ms`,
-    ...(held && {
-      "--tilt": `${within(held.x / 5, 20)}deg`,
-      "--slide": `${within(held.x / 3, 40)}px`,
-      "--lift": `${within(held.y / 3, 30)}px`,
-    }),
+    "--rise": scene.kind === "shaking" ? scene.progress : 0,
   } as CSSProperties;
 
   return (
     <button
+      ref={stage}
       type="button"
-      className={dropping ? "stage dropping" : held ? "stage held" : "stage"}
+      className={className.filter(Boolean).join(" ")}
       style={style}
       aria-label={dropping ? "ข้ามไปดูผล" : "แตะกระบอกเซียมซีเพื่อสุ่ม"}
       onPointerDown={onPointerDown}
@@ -72,7 +128,7 @@ export function CupStage({ dropping, hint, onTap, onShaken }: Props) {
       onPointerCancel={onPointerEnd}
       onClick={onClick}
     >
-      <span className="stage-hint">{dropping ? "แตะเพื่อข้าม" : hint}</span>
+      <span className="stage-hint">{dropping ? "แตะเพื่อข้าม" : full ? "เขย่าต่อไปจนไม้ตก" : hint}</span>
       <Cup />
     </button>
   );

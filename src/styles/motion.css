@@ -1,15 +1,22 @@
 /* กระบอกตามมือตอนลาก และไม้ที่ตกตอนสุ่ม */
 .stage { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
 .cup { overflow: visible; transform-origin: 50% 90%; transform: translate(var(--slide, 0), var(--lift, 0)) rotate(var(--tilt, 0deg)); transition: transform .25s ease-out; }
-.stage.held { cursor: grabbing; }
-.stage.held .cup { transition: none; }
-.falling-stick { transform-box: view-box; transform-origin: 136px 111px; }
+.stage:active { cursor: grabbing; }
+.stage:active .cup { transition: none; }
+/* ระหว่างเขย่าและไม้ตก กระบอกขยายเต็มจอทับทุกอย่าง */
+.home > .stage.full { position: fixed; inset: 0; z-index: 10; padding: calc(28px + env(safe-area-inset-top)) 16px 0; border-radius: 0; }
+.full .stage-hint { font-size: 22px; }
+.full .cup { flex: none; width: min(88vw, 56dvh); height: auto; margin-bottom: 11dvh; padding: 0; transition: transform .08s linear; }
+.falling-stick { transform-box: view-box; transform-origin: 136px 111px; transform: translate(calc(var(--rise) * 4px), calc(var(--rise) * -50px)) rotate(calc(var(--rise) * 2deg)); transition: transform .15s ease-out; }
 .in-front { visibility: hidden; }
 
 .dropping .cup { animation: rattle calc(var(--drop) * .45) ease-in-out; }
 .dropping .falling-stick { animation: stick-fall var(--drop) linear forwards; }
 .dropping .in-cup { animation-name: stick-fall, leave-cup; }
 .dropping .in-front { animation-name: stick-fall, come-front; }
+/* เขย่ามาแล้ว ไม้โผล่อยู่ก่อน จึงข้ามช่วงแรก และกระบอกขยับตามมือต่อ ต้องตรงกับ RISEN ใน CupStage.tsx */
+.shaken .cup { animation: none; }
+.shaken .falling-stick { animation-delay: calc(var(--drop) * -.4); }
 @keyframes rattle {
   0%, 100% { transform: rotate(0); }
   15%, 45%, 75% { transform: translateX(-12px) rotate(-9deg); }
@@ -28,7 +35,7 @@
 @keyframes come-front { 0%, 56% { visibility: hidden; } 56.1%, 100% { visibility: visible; } }
 /* ลดการเคลื่อนไหว: ไม่มีจังหวะตก แสดงไม้ที่อยู่บนพื้นแล้ว */
 @media (prefers-reduced-motion: reduce) {
-  .cup { transition: none; }
+  .cup, .full .cup, .falling-stick { transition: none; }
   .dropping .cup, .dropping .falling-stick { animation: none; }
   .dropping .in-cup { visibility: hidden; }
   .dropping .in-front { visibility: visible; transform: translate(-26px, 156px) rotate(-98deg); }
@@ -39,6 +46,8 @@
 .steps li::marker { color: var(--main); font-weight: 700; }
 .update-bar { width: 100%; max-width: 480px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px; background: var(--warn); color: var(--warn-ink); font-weight: 600; }
 .update-bar .secondary { min-height: 44px; background: var(--main); color: var(--on-main); }
+.install-bar { background: var(--tint); color: var(--ink); }
+.install-bar .plain { min-height: 44px; padding: 0 12px; }
 
 /* จอเตี้ย: iPhone จอเล็กมีปุ่มเปิดการเขย่าเพิ่มมาอีกแถว บีบส่วนอื่นให้กระบอกยังใหญ่และปุ่มสุ่มยังอยู่ในจอ */
 @media (max-height: 640px) {

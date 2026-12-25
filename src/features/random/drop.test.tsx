@@ -81,8 +81,10 @@ describe("ลากกระบอก", () => {
     to("pointerDown", 0);
     swing(3);
     noButton("ข้ามไปดูผล");
-    swing(4);
-    expect(button("ข้ามไปดูผล").style.getPropertyValue("--tilt")).toBe("");
+    expect(cup().className).toContain("full");
+    expect(cup().style.getPropertyValue("--rise")).toBe("0.375");
+    swing(6);
+    expect(button("ข้ามไปดูผล").className).toContain("shaken");
     release();
     expect(title()).toBe(HOME);
     wait(1500);
@@ -126,6 +128,24 @@ describe("ลากกระบอก", () => {
     to("pointerMove", 0, { pointerId: 2, isPrimary: false });
     to("pointerUp", 0, { pointerId: 2, isPrimary: false });
     expect(cup().style.getPropertyValue("--tilt")).toBe("12deg");
+  });
+  test("ขยับกระบอกนิดเดียวแล้วปล่อย กลับมาตั้งตรง", async () => {
+    await open();
+    to("pointerDown", 0);
+    to("pointerMove", 20);
+    expect(cup().className).toBe("stage");
+    expect(cup().style.getPropertyValue("--tilt")).toBe("4deg");
+    release();
+    expect(cup().style.getPropertyValue("--tilt")).toBe("");
+  });
+  test("ลากไปหน่อยเดียวแล้วปล่อย กระบอกหดกลับทันที", async () => {
+    await open();
+    to("pointerDown", 0);
+    swing(4);
+    expect(cup().className).toBe("stage full");
+    release();
+    expect(cup().className).toBe("stage");
+    expect(title()).toBe(HOME);
   });
   test("ระบบยกเลิกการแตะ กระบอกกลับที่เดิม", async () => {
     await open();

@@ -7,15 +7,20 @@ import { button, named, noButton, title, type Data } from "../../test/openApp";
 
 let db: AppDatabase;
 const open = async (data?: Data) => { db = await openFrozen(data); };
-// ค่าจากเซนเซอร์ของการเขย่าหนึ่งครั้งที่แรงพอ
-function shake() {
-  for (let i = 0; i < 40; i++) {
+// ค่าจากเซนเซอร์ เขย่า 4 รอบต่อวินาที หรือถือนิ่ง
+function sense(ms: number, force: number) {
+  for (let at = 0; at < ms; at += 16) {
     const event = Object.assign(new Event("devicemotion"), {
-      accelerationIncludingGravity: { x: 20 * Math.sin((2 * Math.PI * 4 * i * 16) / 1000), y: 5, z: 8.4 },
+      accelerationIncludingGravity: { x: force * Math.sin((2 * Math.PI * 4 * at) / 1000), y: 5, z: 8.4 },
     });
     act(() => { window.dispatchEvent(event); vi.advanceTimersByTime(16); });
   }
 }
+const hold = (ms: number) => sense(ms, 0);
+// เขย่านานพอให้ไม้หลุด แต่ยังไม่ถึงพื้น
+const shake = (ms = 1900) => sense(ms, 20);
+const full = () => document.querySelector(".stage.full");
+const cupStyle = (name: string) => document.querySelector<HTMLElement>(".stage")!.style.getPropertyValue(name);
 function requestPermission(answer: () => Promise<string>) {
   vi.stubGlobal("DeviceMotionEvent", { requestPermission: answer });
 }
@@ -42,14 +47,94 @@ afterEach(async () => {
 });
 
 describe("เขย่าเครื่อง", () => {
+  test("กระบอกขยายเต็มจอและไม้โผล่ขึ้นตามที่เขย่า ครบแล้วจึงตก", async () => {
+    await open();
+    expect(full()).toBeNull();
+    shake(700);
+    expect(full()).toBeTruthy();
+    expect(screen.getByText("เขย่าต่อไปจนไม้ตก")).toBeTruthy();
+    notDropping();
+    const early = Number(cupStyle("--rise"));
+    expect(early).toBeGreaterThan(0);
+    shake(500);
+    expect(Number(cupStyle("--rise"))).toBeGreaterThan(early);
+    shake(900);
+    expect(button("ข้ามไปดูผล").className).toContain("shaken");
+    wait(800);
+    expect(title()).toBe("ก");
+    expect(full()).toBeNull();
+  });
+  test("เลิกเขย่ากลางทาง กระบอกหยุด หดกลับ และไม่มีผล เขย่าใหม่ต้องเริ่มนับใหม่", async () => {
+    await open();
+    shake(1100);
+    expect(cupStyle("--tilt")).not.toBe("");
+    hold(1000);
+    expect(full()).toBeTruthy(); // ยังรอให้เขย่าต่อ
+    expect(Math.abs(parseFloat(cupStyle("--tilt")))).toBeLessThan(1);
+    hold(600);
+    expect(full()).toBeNull();
+    expect(cupStyle("--tilt")).toBe("");
+    expect(title()).toBe(HOME);
+    shake(1100);
+    notDropping();
+    hold(3000);
+    expect(title()).toBe(HOME);
+  });
+  test("กระแทกครั้งเดียว กระบอกไม่ขยาย", async () => {
+    await open();
+    shake(100);
+    expect(full()).toBeNull();
+  });
+  test("เขย่าค้างหลังขึ้นผล ช่วงพักไม่ถูกนับไปรวมกับการขอใหม่", async () => {
+    await open();
+    fireEvent.click(button("สุ่มให้เลย"));
+    wait(1300);
+    shake(2700);
+    expect(full()).toBeTruthy();
+    notDropping();
+  });
+  test("เซนเซอร์หยุดส่งค่ากลางทาง กระบอกไม่ค้างเต็มจอ", async () => {
+    await open();
+    shake(700);
+    wait(1300);
+    expect(full()).toBeNull();
+  });
+  test("เขย่าขอใหม่แล้วเลิกกลางทาง ผลเดิมกลับมาและไม่เสียสิทธิ์", async () => {
+    await open();
+    fireEvent.click(button("สุ่มให้เลย"));
+    wait(3400);
+    shake(700);
+    expect(full()).toBeTruthy();
+    noButton("เอาอันนี้");
+    hold(1600);
+    expect(title()).toBe("ก");
+    expect(button("ขอใหม่ (เหลือ 3)")).toBeTruthy();
+  });
+  test("แตะระหว่างเขย่า ไม้ตกให้เลย", async () => {
+    await open();
+    shake(700);
+    fireEvent.click(button("แตะกระบอกเซียมซีเพื่อสุ่ม"));
+    wait(1300);
+    expect(title()).toBe("ก");
+  });
+  test("ตั้งลดการเคลื่อนไหวไว้ เขย่าได้แต่กระบอกไม่แกว่งตาม", async () => {
+    reducedMotion(true);
+    await open();
+    shake(700);
+    expect(full()).toBeTruthy();
+    expect(cupStyle("--tilt")).toBe("");
+    shake(1300);
+    wait(800);
+    expect(title()).toBe("ก");
+  });
   test("ได้ผล แล้วเขย่าต่อเป็นการขอใหม่จนครบ 3 ครั้ง เว้นอย่างน้อย 2 วินาทีหลังขึ้นผล", async () => {
     await open();
     shake();
     wait(1300);
     expect(title()).toBe("ก");
-    wait(1200);
-    shake();
-    notDropping();
+    wait(500);
+    shake(600); // ยังไม่ครบ 2 วินาที
+    expect(full()).toBeNull();
     for (const name of ["ข", "ค", "ง"]) {
       wait(2000);
       shake();

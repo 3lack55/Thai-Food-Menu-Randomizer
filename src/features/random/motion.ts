@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState } from "react";
-import { createShakeDetector } from "../../domain/shake";
+import { createShakeMeter, SHAKE_START } from "../../domain/shake";
 
 export type MotionAccess = "unavailable" | "ask" | "granted" | "denied";
 export type Motion = { access: MotionAccess; request: () => Promise<void> };
@@ -39,20 +39,38 @@ export function useMotion(): Motion {
   return { access, request };
 }
 
+type ShakeHandlers = {
+  blocked: () => boolean; // ช่วงที่การเขย่าต้องไม่นับ
+  onShake: (count: number) => void; // ทุกจังหวะที่นับเพิ่ม
+  onMove: (x: number, y: number) => void; // แรงที่เครื่องได้รับ ตามแกนของจอ m/s²
+};
+
 // คืน true เมื่อเซนเซอร์ส่งค่ามาจริง คอมพิวเตอร์ส่วนใหญ่ส่งค่าว่าง
-export function useShake(active: boolean, onShake: () => void): boolean {
+export function useShake(active: boolean, handlers: ShakeHandlers): boolean {
   const [sensed, setSensed] = useState(false);
-  const shaken = useEffectEvent(onShake);
+  const blocked = useEffectEvent(handlers.blocked);
+  const shaken = useEffectEvent(handlers.onShake);
+  const moved = useEffectEvent(handlers.onMove);
 
   useEffect(() => {
     if (!active) return;
-    const detect = createShakeDetector();
+    const meter = createShakeMeter();
+    let counted = 0;
     const listen = (event: DeviceMotionEvent) => {
       const acceleration = event.accelerationIncludingGravity;
       if (acceleration?.x == null || acceleration.y == null || acceleration.z == null) return;
       setSensed(true);
       const { x, y, z } = acceleration;
-      if (detect({ x, y, z, at: performance.now() })) shaken();
+      const { force, count } = meter.read({ x, y, z, at: performance.now() });
+      // เขย่าเข้าหาตัวก็ให้กระบอกขยับขึ้นลง
+      moved(force.x, force.y + force.z);
+      if (blocked()) {
+        meter.reset();
+        counted = 0;
+        return;
+      }
+      if (count > counted && count >= SHAKE_START) shaken(count);
+      counted = count;
     };
     window.addEventListener("devicemotion", listen);
     return () => window.removeEventListener("devicemotion", listen);
