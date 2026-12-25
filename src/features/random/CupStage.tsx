@@ -1,14 +1,16 @@
 import { useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent, type RefObject } from "react";
 import { Cup } from "../../components/Cup";
-import { createDragMeter, DRAG_FULL } from "../../domain/shake";
+import { createDragMeter } from "../../domain/shake";
 
 export const DROP_MS = 1300;
 export const RISEN = 0.4; // ส่วนแรกของการตกที่ไม้โผล่ขึ้น การเขย่าทำส่วนนี้ไปแล้ว ต้องตรงกับ stick-fall ใน motion.css
 const DRAG_SLOP = 8; // px นิ้วขยับไม่เกินนี้ยังเป็นการแตะ
 const GROW_MS = 220;
 
-// progress 0 ถึง 1 คือไม้โผล่ขึ้นมาแค่ไหน
-export type Scene = { kind: "rest" } | { kind: "shaking"; progress: number } | { kind: "dropping"; shaken: boolean };
+export type Scene =
+  | { kind: "rest" }
+  | { kind: "shaking"; ms: number; goal: number } // เขย่าไปแล้วเท่าไร และต้องเขย่าเท่าไรไม้จึงตก
+  | { kind: "dropping"; shaken: boolean };
 export const REST: Scene = { kind: "rest" };
 
 type Props = {
@@ -16,9 +18,10 @@ type Props = {
   scene: Scene;
   hint: string;
   onTap: () => void;
-  onShake: (progress: number) => void; // 0 คือปล่อยมือ
+  onShake: (ms: number) => void; // เวลาที่ลากเขย่าไปแล้ว
+  onRelease: () => void; // ปล่อยมือก่อนไม้ตก
 };
-type Drag = { pointerId: number; x: number; y: number; count: number; read: (x: number, y: number) => number };
+type Drag = { pointerId: number; x: number; y: number; read: ReturnType<typeof createDragMeter> };
 
 export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const within = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
@@ -53,7 +56,7 @@ function animateSize(stage: Element, cup: Element, before: Boxes | null, after: 
   stage.animate([{ clipPath: from }, { clipPath: "inset(0 round 0)" }], timing);
 }
 
-export function CupStage({ stage, scene, hint, onTap, onShake }: Props) {
+export function CupStage({ stage, scene, hint, onTap, onShake, onRelease }: Props) {
   const drag = useRef<Drag | null>(null);
   const dragged = useRef(false); // เบราว์เซอร์ส่ง click ตามมาหลังปล่อย ถ้าลากมาต้องไม่นับเป็นการแตะ
   const boxes = useRef<Boxes | null>(null);
@@ -77,7 +80,7 @@ export function CupStage({ stage, scene, hint, onTap, onShake }: Props) {
   const release = () => {
     drag.current = null;
     settleCup(stage.current!);
-    if (scene.kind === "shaking") onShake(0);
+    if (scene.kind === "shaking") onRelease();
   };
 
   const onPointerDown = (event: PointerEvent<HTMLButtonElement>) => {
@@ -85,7 +88,7 @@ export function CupStage({ stage, scene, hint, onTap, onShake }: Props) {
     if (!isPrimary || button !== 0) return;
     event.currentTarget.setPointerCapture(pointerId);
     dragged.current = false;
-    drag.current = { pointerId, x, y, count: 0, read: createDragMeter(x, y) };
+    drag.current = { pointerId, x, y, read: createDragMeter(x, y) };
   };
 
   const onPointerMove = ({ pointerId, clientX, clientY, currentTarget }: PointerEvent<HTMLButtonElement>) => {
@@ -95,9 +98,8 @@ export function CupStage({ stage, scene, hint, onTap, onShake }: Props) {
     const y = clientY - start.y;
     if (Math.hypot(x, y) > DRAG_SLOP) dragged.current = true;
     if (dragged.current) swingCup(currentTarget, x, y);
-    const count = start.read(clientX, clientY);
-    if (count > start.count) onShake(count / DRAG_FULL);
-    start.count = count;
+    const ms = start.read(clientX, clientY, performance.now());
+    if (ms !== null) onShake(ms);
   };
 
   const onPointerEnd = ({ pointerId }: PointerEvent) => {
@@ -112,7 +114,7 @@ export function CupStage({ stage, scene, hint, onTap, onShake }: Props) {
   const className = ["stage", full && "full", dropping && "dropping", dropping && scene.shaken && "shaken"];
   const style = {
     "--drop": `${DROP_MS}ms`,
-    "--rise": scene.kind === "shaking" ? scene.progress : 0,
+    "--rise": scene.kind === "shaking" ? scene.ms / scene.goal : 0,
   } as CSSProperties;
 
   return (

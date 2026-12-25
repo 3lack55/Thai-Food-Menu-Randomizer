@@ -11,11 +11,11 @@ import type { Collection, CustomIngredient, HistoryEntry, MenuItem, Settings } f
 export const NOW = new Date(2026, 0, 15, 12).getTime();
 export type Data = {
   menus?: MenuItem[]; settings?: Partial<Settings>; collections?: Collection[];
-  history?: HistoryEntry[]; customIngredients?: CustomIngredient[];
+  history?: HistoryEntry[]; customIngredients?: CustomIngredient[]; rng?: () => number;
 };
 
 // ผ่านหน้าถามครั้งแรกแล้ว เว้นแต่ส่ง onboarded: false
-export async function openApp({ menus = [], settings = {}, collections = [], history = [], customIngredients = [] }: Data) {
+export async function openApp({ menus = [], settings = {}, collections = [], history = [], customIngredients = [], rng = () => 0 }: Data) {
   const db = new AppDatabase(`app-${crypto.randomUUID()}`);
   await db.menus.bulkAdd(menus);
   await db.collections.bulkAdd(collections);
@@ -23,7 +23,7 @@ export async function openApp({ menus = [], settings = {}, collections = [], his
   await db.customIngredients.bulkAdd(customIngredients);
   await db.settings.add({ ...DEFAULT_SETTINGS, onboarded: true, ...settings, key: "settings" });
   // rng เป็น 0 เสมอ: ได้เมนูแรกที่เหลือ ตัวเลือกแรก และของเพิ่มอย่างแรก
-  render(<StrictMode><App db={db} rng={() => 0} now={() => NOW} /></StrictMode>);
+  render(<StrictMode><App db={db} rng={rng} now={() => NOW} /></StrictMode>);
   await screen.findByRole("heading", { level: 1 });
   return { db, user: userEvent.setup() };
 }

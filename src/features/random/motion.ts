@@ -41,7 +41,7 @@ export function useMotion(): Motion {
 
 type ShakeHandlers = {
   blocked: () => boolean; // ช่วงที่การเขย่าต้องไม่นับ
-  onShake: (count: number) => void; // ทุกจังหวะที่นับเพิ่ม
+  onShake: (ms: number) => void; // ทุกจังหวะที่นับเพิ่ม ส่งเวลาที่เขย่าไปแล้ว
   onMove: (x: number, y: number) => void; // แรงที่เครื่องได้รับ ตามแกนของจอ m/s²
 };
 
@@ -61,7 +61,7 @@ export function useShake(active: boolean, handlers: ShakeHandlers): boolean {
       if (acceleration?.x == null || acceleration.y == null || acceleration.z == null) return;
       setSensed(true);
       const { x, y, z } = acceleration;
-      const { force, count } = meter.read({ x, y, z, at: performance.now() });
+      const { force, count, shaken: ms } = meter.read({ x, y, z, at: performance.now() });
       // เขย่าเข้าหาตัวก็ให้กระบอกขยับขึ้นลง
       moved(force.x, force.y + force.z);
       if (blocked()) {
@@ -69,7 +69,7 @@ export function useShake(active: boolean, handlers: ShakeHandlers): boolean {
         counted = 0;
         return;
       }
-      if (count > counted && count >= SHAKE_START) shaken(count);
+      if (count > counted && count >= SHAKE_START) shaken(ms);
       counted = count;
     };
     window.addEventListener("devicemotion", listen);

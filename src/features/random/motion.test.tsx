@@ -17,8 +17,8 @@ function sense(ms: number, force: number) {
   }
 }
 const hold = (ms: number) => sense(ms, 0);
-// เขย่านานพอให้ไม้หลุด แต่ยังไม่ถึงพื้น
-const shake = (ms = 1900) => sense(ms, 20);
+// rng เป็น 0 จึงต้องเขย่า 3 วินาที เขย่านานพอให้ไม้หลุด แต่ยังไม่ถึงพื้น
+const shake = (ms = 3200) => sense(ms, 20);
 const full = () => document.querySelector(".stage.full");
 const cupStyle = (name: string) => document.querySelector<HTMLElement>(".stage")!.style.getPropertyValue(name);
 function requestPermission(answer: () => Promise<string>) {
@@ -56,17 +56,31 @@ describe("เขย่าเครื่อง", () => {
     notDropping();
     const early = Number(cupStyle("--rise"));
     expect(early).toBeGreaterThan(0);
-    shake(500);
+    shake(1900);
     expect(Number(cupStyle("--rise"))).toBeGreaterThan(early);
-    shake(900);
+    notDropping();
+    shake(600);
     expect(button("ข้ามไปดูผล").className).toContain("shaken");
     wait(800);
     expect(title()).toBe("ก");
     expect(full()).toBeNull();
   });
+  test("เวลาที่ต้องเขย่าสุ่มใหม่ทุกครั้งที่เริ่ม และไม่เปลี่ยนระหว่างเขย่า", async () => {
+    const rolls = [0.999, 0];
+    const rng = vi.fn(() => rolls.shift() ?? 0);
+    await open({ rng });
+    shake(4600);
+    notDropping();
+    expect(rng).toHaveBeenCalledTimes(1);
+    hold(1600);
+    expect(full()).toBeNull();
+    shake(3200);
+    expect(button("ข้ามไปดูผล")).toBeTruthy();
+    expect(rng).toHaveBeenCalledTimes(2);
+  });
   test("เลิกเขย่ากลางทาง กระบอกหยุด หดกลับ และไม่มีผล เขย่าใหม่ต้องเริ่มนับใหม่", async () => {
     await open();
-    shake(1100);
+    shake(2000);
     expect(cupStyle("--tilt")).not.toBe("");
     hold(1000);
     expect(full()).toBeTruthy(); // ยังรอให้เขย่าต่อ
@@ -75,7 +89,7 @@ describe("เขย่าเครื่อง", () => {
     expect(full()).toBeNull();
     expect(cupStyle("--tilt")).toBe("");
     expect(title()).toBe(HOME);
-    shake(1100);
+    shake(2000);
     notDropping();
     hold(3000);
     expect(title()).toBe(HOME);
@@ -89,7 +103,7 @@ describe("เขย่าเครื่อง", () => {
     await open();
     fireEvent.click(button("สุ่มให้เลย"));
     wait(1300);
-    shake(2700);
+    shake(4700);
     expect(full()).toBeTruthy();
     notDropping();
   });
@@ -123,7 +137,7 @@ describe("เขย่าเครื่อง", () => {
     shake(700);
     expect(full()).toBeTruthy();
     expect(cupStyle("--tilt")).toBe("");
-    shake(1300);
+    shake(2500);
     wait(800);
     expect(title()).toBe("ก");
   });

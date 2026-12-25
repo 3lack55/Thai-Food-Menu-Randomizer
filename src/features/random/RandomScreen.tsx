@@ -9,7 +9,7 @@ import { buildLabel, CATEGORY_SHORT_LABELS } from "../../domain/label";
 import { NO_FILTERS, type Filters } from "../../domain/pick";
 import { canReroll } from "../../domain/round";
 import type { Category, Rng } from "../../domain/types";
-import { SHAKE_FULL, SHAKE_PAUSE } from "../../domain/shake";
+import { SHAKE_PAUSE, shakeGoal } from "../../domain/shake";
 import { CupStage, DROP_MS, reducedMotion, REST, RISEN, swingCup, type Scene } from "./CupStage";
 import { CutMenusSheet } from "./CutMenusSheet";
 import { FilterBar } from "./FilterBar";
@@ -74,11 +74,11 @@ export function RandomScreen({
   const drop = () => {
     if (canSpin) setScene({ kind: "dropping", shaken: false });
   };
-  // ไม้โผล่ขึ้นตามจังหวะที่เขย่าหรือลากจริง ครบแล้วจึงตก
-  const shake = (progress: number) => {
+  // ไม้โผล่ขึ้นตามเวลาที่เขย่าหรือลากจริง ครบแล้วจึงตก เวลาที่ต้องเขย่าสุ่มใหม่ทุกครั้งที่เริ่ม
+  const shake = (ms: number) => {
     if (!canSpin || dropping) return;
-    if (progress >= 1) setScene({ kind: "dropping", shaken: true });
-    else setScene(progress > 0 ? { kind: "shaking", progress } : REST);
+    const goal = scene.kind === "shaking" ? scene.goal : shakeGoal(rng);
+    setScene(ms >= goal ? { kind: "dropping", shaken: true } : { kind: "shaking", ms, goal });
   };
   // ปุ่มสุ่ม การแตะกระบอก และปุ่มขอใหม่ กดซ้ำระหว่างไม้ตกคือข้าม
   const spinOrSkip = () => {
@@ -97,7 +97,7 @@ export function RandomScreen({
       // เปิดแผ่นอยู่ต้องไม่สุ่มข้างหลัง
       return tooSoon || document.querySelector("dialog[open]") !== null;
     },
-    onShake: (count) => shake(count / SHAKE_FULL),
+    onShake: shake,
     onMove: (x, y) => {
       if (stage.current && scene.kind !== "rest" && !reducedMotion()) swingCup(stage.current, x * FORCE_PX, y * FORCE_PX);
     },
@@ -115,7 +115,16 @@ export function RandomScreen({
   }, [scene]);
 
   const hint = shakeOn && sensed ? "เขย่าเครื่อง หรือแตะกระบอก" : "แตะหรือลากกระบอกไปมา";
-  const cup = <CupStage stage={stage} scene={scene} hint={hint} onTap={spinOrSkip} onShake={shake} />;
+  const cup = (
+    <CupStage
+      stage={stage}
+      scene={scene}
+      hint={hint}
+      onTap={spinOrSkip}
+      onShake={shake}
+      onRelease={() => setScene(REST)}
+    />
+  );
 
   if (menu && result) {
     // ขอใหม่: ซ่อนผลเดิมระหว่างเขย่าและไม้ตก จะได้กดรับไม่ได้ เลิกเขย่าแล้วผลเดิมกลับมา

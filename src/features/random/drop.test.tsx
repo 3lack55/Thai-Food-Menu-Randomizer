@@ -71,7 +71,8 @@ describe("ไม้เซียมซีตก", () => {
 describe("ลากกระบอก", () => {
   const to = (type: "pointerDown" | "pointerMove" | "pointerUp" | "pointerCancel", x: number, more = {}) =>
     fireEvent[type](screen.getByRole("button", { name: /^(แตะกระบอก|ข้ามไป)/ }), { clientX: x, clientY: 0, isPrimary: true, button: 0, ...more });
-  const swing = (times: number) => { for (let i = 0; i < times; i++) to("pointerMove", i % 2 ? 0 : 60); };
+  // จังหวะละ 300 ms และต้องลากรวม 3 วินาที
+  const swing = (times: number) => { for (let i = 0; i < times; i++) { to("pointerMove", i % 2 ? 0 : 60); wait(300); } };
   // เบราว์เซอร์ส่ง click ตามมาทุกครั้งที่ปล่อย
   const release = () => { to("pointerUp", 0); fireEvent.click(screen.getByRole("button", { name: /^(แตะกระบอก|ข้ามไป)/ }), { detail: 1 }); };
 
@@ -82,8 +83,10 @@ describe("ลากกระบอก", () => {
     swing(3);
     noButton("ข้ามไปดูผล");
     expect(cup().className).toContain("full");
-    expect(cup().style.getPropertyValue("--rise")).toBe("0.375");
-    swing(6);
+    expect(Number(cup().style.getPropertyValue("--rise"))).toBeCloseTo(0.2);
+    to("pointerMove", 0);
+    wait(300);
+    swing(7);
     expect(button("ข้ามไปดูผล").className).toContain("shaken");
     release();
     expect(title()).toBe(HOME);

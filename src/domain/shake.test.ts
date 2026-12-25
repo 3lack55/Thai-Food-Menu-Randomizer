@@ -1,6 +1,6 @@
 // src/domain/shake.test.ts
 import { describe, expect, test } from "vitest";
-import { createDragMeter, createShakeMeter, DRAG_FULL, SHAKE_FULL, SHAKE_PAUSE, SHAKE_START } from "./shake";
+import { createDragMeter, createShakeMeter, SHAKE_PAUSE, SHAKE_START, shakeGoal } from "./shake";
 
 type Axis = "x" | "y" | "z";
 type Meter = ReturnType<typeof createShakeMeter>;
@@ -24,11 +24,28 @@ describe("เขย่าเครื่อง", () => {
   test.each([
     { amplitude: 18, hz: 3 }, { amplitude: 18, hz: 5 }, { amplitude: 30, hz: 4, axis: "z" as const },
     { amplitude: 20, hz: 4, axis: "y" as const }, { amplitude: 20, hz: 4, every: 50 },
-  ])("เขย่าจริง กระบอกเริ่มภายในครึ่งวินาที และไม้ตกใน 1 ถึง 3 วินาที %o", (motion) => {
+  ])("เขย่าจริง กระบอกเริ่มภายในครึ่งวินาที และเวลาที่นับตรงกับที่เขย่า %o", (motion) => {
     expect(shake(motion)).toBeLessThan(500);
-    const full = shake({ ...motion, target: SHAKE_FULL });
-    expect(full).toBeGreaterThan(1000);
-    expect(full).toBeLessThan(3000);
+    const meter = createShakeMeter();
+    let shaken = 0;
+    for (let at = 0; at <= 4000; at += 16) {
+      shaken = meter.read({ x: 0, y: 0, z: 9.8, [motion.axis ?? "x"]: motion.amplitude * Math.sin((2 * Math.PI * motion.hz * at) / 1000), at }).shaken;
+    }
+    expect(shaken).toBeGreaterThan(3600);
+    expect(shaken).toBeLessThanOrEqual(4000);
+  });
+  test("แต่ละครั้งต้องเขย่า 3 ถึง 5 วินาที ตามที่สุ่มได้", () => {
+    expect([0, 0.5, 1].map((value) => shakeGoal(() => value))).toEqual([3000, 4000, 5000]);
+  });
+  test("ช่วงที่พักไม่นับเป็นเวลาเขย่า และสั่งเริ่มใหม่แล้วเวลากลับเป็นศูนย์", () => {
+    const meter = createShakeMeter();
+    const read = (at: number, moving: boolean) => meter.read({ x: moving ? 20 * Math.sin((2 * Math.PI * 4 * at) / 1000) : 0, y: 0, z: 9.8, at }).shaken;
+    let shaken = 0;
+    for (let at = 0; at < 3000; at += 16) shaken = read(at, at < 1000 || at >= 2000);
+    expect(shaken).toBeGreaterThan(2000);
+    expect(shaken).toBeLessThan(2550); // พักหนึ่งวินาที นับให้ไม่เกินครึ่งวินาที
+    meter.reset();
+    expect(read(3000, false)).toBe(0);
   });
   test.each([
     { amplitude: 0, hz: 1 }, { amplitude: 6, hz: 2 }, { amplitude: 9, hz: 4 }, // วางนิ่ง เดิน ขยับมือเบา ๆ
@@ -86,20 +103,24 @@ describe("เขย่าเครื่อง", () => {
 });
 
 describe("ลากกระบอก", () => {
-  const drag = (points: [number, number][]) => {
+  // ขยับทุก 200 ms คืนเวลาที่นับได้ null คือไม่ครบจังหวะ
+  const drag = (points: [number, number][], every = 200) => {
     const read = createDragMeter(100, 100);
-    return points.map(([x, y]) => read(100 + x, 100 + y));
+    return points.map(([x, y], index) => read(100 + x, 100 + y, index * every));
   };
-  test("นับจังหวะที่กลับทิศ ทั้งแนวนอนและแนวตั้ง", () => {
-    expect(drag([[40, 0], [0, 0], [40, 0], [0, 0]])).toEqual([1, 2, 3, 4]);
-    expect(drag([[0, -40], [0, 0], [0, -40], [0, 0]])).toEqual([1, 2, 3, 4]);
+  test("นับเวลาจากจังหวะที่กลับทิศ ทั้งแนวนอนและแนวตั้ง", () => {
+    expect(drag([[40, 0], [0, 0], [40, 0], [0, 0]])).toEqual([0, 200, 400, 600]);
+    expect(drag([[0, -40], [0, 0], [0, -40], [0, 0]])).toEqual([0, 200, 400, 600]);
   });
   test("ลากไปทางเดียวไกลแค่ไหนก็นับจังหวะเดียว และจังหวะสั้นไม่นับ", () => {
-    expect(drag([[50, 0], [150, 0], [250, 0], [350, 0], [450, 0]])).toEqual([1, 1, 1, 1, 1]);
-    expect(Math.max(...drag(Array.from({ length: 20 }, (_, i): [number, number] => [i % 2 ? 0 : 30, 0])))).toBe(0);
+    expect(drag([[50, 0], [150, 0], [250, 0], [350, 0], [450, 0]])).toEqual([0, null, null, null, null]);
+    expect(drag(Array.from({ length: 20 }, (_, i): [number, number] => [i % 2 ? 0 : 30, 0])).every((ms) => ms === null)).toBe(true);
   });
   test("วัดระยะจากจุดที่เปลี่ยนทิศ ไม่ใช่จากจุดเริ่ม", () => {
-    expect(drag([[200, 0], [160, 0], [200, 0], [160, 0]])).toEqual([1, 2, 3, 4]);
-    expect(DRAG_FULL).toBeGreaterThan(4);
+    expect(drag([[200, 0], [160, 0], [200, 0], [160, 0]])).toEqual([0, 200, 400, 600]);
+  });
+  test("หยุดมือค้างไว้ นับให้ไม่เกินครึ่งวินาที หยุดนานเริ่มใหม่", () => {
+    expect(drag([[40, 0], [0, 0], [40, 0]], 1000)).toEqual([0, 500, 1000]);
+    expect(drag([[40, 0], [0, 0], [40, 0]], SHAKE_PAUSE + 1)).toEqual([0, 0, 0]);
   });
 });
