@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BottomSheet } from "../../components/BottomSheet";
 import { CaretIcon } from "../../components/icons";
 import { useSave } from "../../components/save";
 import { ThemePicker } from "../../components/ThemePicker";
@@ -6,7 +7,8 @@ import type { AppDatabase } from "../../data/db";
 import { saveSettings, type Snapshot } from "../../data/snapshot";
 import { MAX_REST_DAYS } from "../../domain/types";
 import { ExclusionsSheet } from "../exclusions/ExclusionsSheet";
-import { installedOn } from "../install/InstallScreen";
+import { installedOn, InstallSteps, shouldInstall } from "../install/InstallScreen";
+import { useInstall } from "../install/prompt";
 import type { Motion } from "../random/motion";
 import { BackupSection } from "./BackupSection";
 import { HistorySheet } from "./HistorySheet";
@@ -27,9 +29,10 @@ type Props = {
 };
 
 export function SettingsScreen({ db, snapshot, motion, onMealDeleted, now, onRestored }: Props) {
-  const [sheet, setSheet] = useState<"exclusions" | "history" | null>(null);
+  const [sheet, setSheet] = useState<"exclusions" | "history" | "install" | null>(null);
   const save = useSave();
   const { history, settings } = snapshot;
+  const install = useInstall() ?? (shouldInstall() ? () => setSheet("install") : null);
   const installed = installedOn();
   const iconNote = installed && ICON_NOTES[installed];
 
@@ -37,6 +40,12 @@ export function SettingsScreen({ db, snapshot, motion, onMealDeleted, now, onRes
     <div className="page">
       <h1>ตั้งค่า</h1>
       <div>
+        {install && (
+          <button type="button" className="setting-row" onClick={install}>
+            <span>ติดตั้งเป็นแอปในเครื่อง</span>
+            <CaretIcon />
+          </button>
+        )}
         <button type="button" className="setting-row" onClick={() => setSheet("exclusions")}>
           <span>ไม่กินสิ่งนี้</span>
           <span className="muted">{settings.exclusions.length} อย่าง</span>
@@ -98,6 +107,14 @@ export function SettingsScreen({ db, snapshot, motion, onMealDeleted, now, onRes
       <BackupSection db={db} now={now} onRestored={onRestored} />
 
       {sheet === "exclusions" && <ExclusionsSheet db={db} snapshot={snapshot} onClose={() => setSheet(null)} />}
+      {sheet === "install" && (
+        <BottomSheet title="ติดตั้งลงหน้าจอโฮม" onClose={() => setSheet(null)}>
+          <div className="page">
+            <p>ข้อมูลที่ตั้งไว้ใน Safari อาจไม่ตามไปอยู่ในแอป ให้บันทึกไฟล์สำรองไว้ก่อน</p>
+            <InstallSteps db={db} theme={settings.theme} />
+          </div>
+        </BottomSheet>
+      )}
       {sheet === "history" && (
         <HistorySheet db={db} history={history} onDeleted={onMealDeleted} onClose={() => setSheet(null)} />
       )}

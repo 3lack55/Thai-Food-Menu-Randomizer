@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { App, Message } from "./App";
 import { installedTheme } from "./appearance";
 import { AppDatabase, prepareDatabase } from "./data/db";
+import { InstallBar } from "./features/install/InstallBar";
+import { listenForInstall } from "./features/install/prompt";
 import { UpdateBar } from "./features/update/UpdateBar";
 // ตัวอักษรอยู่ในแอป จึงใช้ออฟไลน์ได้และไม่เรียกเว็บอื่น
 import "@fontsource/mitr/latin-500.css";
@@ -29,6 +31,7 @@ function show(screen: ReactNode) {
   reactRoot.render(
     <StrictMode>
       <UpdateBar />
+      <InstallBar />
       {screen}
     </StrictMode>,
   );
@@ -47,4 +50,5 @@ async function start() {
   navigator.storage?.persist?.().catch((error: unknown) => console.warn(error));
 }
 
+listenForInstall();
 void start();
