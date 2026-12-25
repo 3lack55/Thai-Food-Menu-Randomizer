@@ -82,7 +82,7 @@ describe("ไม่กินสิ่งนี้", () => {
   test("ไม่ชอบไม่มีรายละเอียดเพิ่ม และแตะซ้ำคือเอาออก", async () => {
     const user = await openEditor({ settings: { exclusions: [allergy("shrimp")] } });
     await user.click(level("กุ้ง", "ไม่ชอบ"));
-    await waitFor(() => expect(screen.queryByRole("checkbox")).toBeNull());
+    await waitFor(() => expect(within(screen.getByRole("dialog")).queryByRole("checkbox")).toBeNull());
     expect(screen.queryByRole("radio", { name: /^ตัดออกก่อน/ })).toBeNull();
     await user.click(level("กุ้ง", "ไม่ชอบ"));
     await waitFor(async () => expect(await exclusions()).toEqual([]));

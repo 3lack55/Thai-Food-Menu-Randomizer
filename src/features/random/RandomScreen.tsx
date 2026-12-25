@@ -13,6 +13,7 @@ import { CupStage, DROP_MS } from "./CupStage";
 import { CutMenusSheet } from "./CutMenusSheet";
 import { FilterBar } from "./FilterBar";
 import { MenuPickerSheet } from "./MenuPickerSheet";
+import { useShake, type Motion } from "./motion";
 import { ResultView } from "./ResultView";
 import { ScopeSheet } from "./ScopeSheet";
 import { activeSession, currentMenu, poolOf, restart, setFilters, setScope, spinSession, type Session } from "./session";
@@ -27,7 +28,10 @@ export type RandomScreenProps = {
   rng: Rng;
   now: () => number;
   onManage: (tab: "menus" | "collections") => void;
+  motion: Motion;
 };
+
+const SHAKE_COOLDOWN = 2000; // ms หลังขึ้นผล คนที่เขย่าค้างอยู่จึงไม่เสียสิทธิ์ขอใหม่
 
 const EMPTY_TEXTS = {
   scope: "ยังไม่มีเมนูให้สุ่ม",
@@ -35,11 +39,21 @@ const EMPTY_TEXTS = {
   filters: "ไม่มีเมนูที่ตรงกับตัวกรอง",
 };
 
-export function RandomScreen({ db, snapshot, session: stored, onSession, rng, now, onManage }: RandomScreenProps) {
+export function RandomScreen({
+  db,
+  snapshot,
+  session: stored,
+  onSession,
+  rng,
+  now,
+  onManage,
+  motion,
+}: RandomScreenProps) {
   const [sheet, setSheet] = useState<"scope" | "picker" | "cut" | "exclusions" | null>(null);
   const [dropping, setDropping] = useState(false);
   const [saving, setSaving] = useState(false);
   const scopeButton = useRef<HTMLButtonElement>(null);
+  const shownAt = useRef(-Infinity);
   const save = useSave();
   const session = activeSession(stored, snapshot);
   const pool = poolOf(session, snapshot, now());
@@ -50,6 +64,7 @@ export function RandomScreen({ db, snapshot, session: stored, onSession, rng, no
   // สุ่มจริงตอนไม้ถึงพื้น ออกจากหน้ากลางทางจึงไม่เสียสิทธิ์ขอใหม่
   const reveal = () => {
     setDropping(false);
+    shownAt.current = performance.now();
     onSession((current) => spinSession(current, snapshot, rng, now()));
   };
   const drop = () => {
@@ -61,6 +76,12 @@ export function RandomScreen({ db, snapshot, session: stored, onSession, rng, no
     else drop();
   };
   const land = useEffectEvent(reveal);
+  const shakeOn = snapshot.settings.shakeEnabled && motion.access === "granted";
+  const sensed = useShake(shakeOn, () => {
+    const tooSoon = performance.now() - shownAt.current < SHAKE_COOLDOWN;
+    // เปิดแผ่นอยู่ต้องไม่สุ่มข้างหลัง
+    if (!dropping && !tooSoon && !document.querySelector("dialog[open]")) drop();
+  });
 
   useEffect(() => {
     if (!dropping) return;
@@ -68,7 +89,8 @@ export function RandomScreen({ db, snapshot, session: stored, onSession, rng, no
     return () => clearTimeout(timer);
   }, [dropping]);
 
-  const cup = <CupStage dropping={dropping} hint="แตะหรือลากกระบอกไปมา" onTap={spinOrSkip} onShaken={drop} />;
+  const hint = shakeOn && sensed ? "เขย่าเครื่อง หรือแตะกระบอก" : "แตะหรือลากกระบอกไปมา";
+  const cup = <CupStage dropping={dropping} hint={hint} onTap={spinOrSkip} onShaken={drop} />;
 
   if (menu && result) {
     // ขอใหม่: ซ่อนผลเดิมระหว่างไม้ตก จะได้กดรับไม่ได้
@@ -157,6 +179,12 @@ export function RandomScreen({ db, snapshot, session: stored, onSession, rng, no
         </div>
       ) : (
         cup
+      )}
+
+      {motion.access === "ask" && settings.shakeEnabled && empty === null && (
+        <button type="button" className="secondary" onClick={() => void motion.request()}>
+          เปิดการเขย่า
+        </button>
       )}
 
       {(!empty || cutLabel) && (

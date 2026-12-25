@@ -5,6 +5,7 @@ import type { AppDatabase } from "../../data/db";
 import { saveSettings, type Snapshot } from "../../data/snapshot";
 import { MAX_REST_DAYS, THEMES, type Theme } from "../../domain/types";
 import { ExclusionsSheet } from "../exclusions/ExclusionsSheet";
+import type { Motion } from "../random/motion";
 import { BackupSection } from "./BackupSection";
 import { HistorySheet } from "./HistorySheet";
 
@@ -13,12 +14,13 @@ const THEME_LABELS: Record<Theme, string> = { pandan: "ใบเตย", taro: "
 type Props = {
   db: AppDatabase;
   snapshot: Snapshot;
+  motion: Motion;
   onMealDeleted: (mealId: string) => void;
   now: () => number;
   onRestored: () => void;
 };
 
-export function SettingsScreen({ db, snapshot, onMealDeleted, now, onRestored }: Props) {
+export function SettingsScreen({ db, snapshot, motion, onMealDeleted, now, onRestored }: Props) {
   const [sheet, setSheet] = useState<"exclusions" | "history" | null>(null);
   const save = useSave();
   const { history, settings } = snapshot;
@@ -48,6 +50,24 @@ export function SettingsScreen({ db, snapshot, onMealDeleted, now, onRestored }:
             ))}
           </select>
         </label>
+        <label className="setting-row">
+          <span>เขย่าเครื่องเพื่อสุ่ม</span>
+          <input
+            type="checkbox"
+            checked={settings.shakeEnabled}
+            onChange={(event) => {
+              const shakeEnabled = event.target.checked;
+              // ขอก่อนบันทึก iPhone ยอมให้ถามเฉพาะระหว่างการแตะ
+              if (shakeEnabled && motion.access === "ask") void motion.request();
+              void save(() => saveSettings(db, { shakeEnabled }));
+            }}
+          />
+        </label>
+        {motion.access === "denied" && settings.shakeEnabled && (
+          <p className="note" role="status">
+            เครื่องไม่ให้ใช้เซนเซอร์ ถ้าเปลี่ยนใจให้ปิดแอปแล้วเปิดใหม่ ระหว่างนี้แตะหรือลากกระบอกแทนได้
+          </p>
+        )}
         <button type="button" className="setting-row" onClick={() => setSheet("history")}>
           <span>ประวัติ</span>
           <span className="muted">{history.length} มื้อ</span>

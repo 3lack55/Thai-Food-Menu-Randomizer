@@ -8,6 +8,7 @@ import type { Rng } from "./domain/types";
 import { CollectionsScreen } from "./features/collections/CollectionsScreen";
 import { WelcomeScreen } from "./features/exclusions/WelcomeScreen";
 import { MenusScreen } from "./features/menus/MenusScreen";
+import { useMotion } from "./features/random/motion";
 import { RandomScreen } from "./features/random/RandomScreen";
 import { forgetMeal, newSession, setScope } from "./features/random/session";
 import { SettingsScreen } from "./features/settings/SettingsScreen";
@@ -32,6 +33,8 @@ export function App({ db, rng = Math.random, now = Date.now }: { db: AppDatabase
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("random");
   // อยู่เหนือแท็บ สลับแท็บกลางรอบแล้วผลและจำนวนครั้งที่ขอใหม่ยังอยู่
   const [session, setSession] = useState(newSession);
+  // สิทธิ์ใช้เซนเซอร์อยู่เหนือแท็บเช่นกัน จะได้ไม่ต้องแตะเปิดใหม่
+  const motion = useMotion();
   const theme = snapshot?.settings.theme;
 
   useEffect(() => {
@@ -54,6 +57,7 @@ export function App({ db, rng = Math.random, now = Date.now }: { db: AppDatabase
                 rng={rng}
                 now={now}
                 onManage={setTab}
+                motion={motion}
               />
             )}
             {tab === "menus" && <MenusScreen db={db} snapshot={snapshot} />}
@@ -72,6 +76,7 @@ export function App({ db, rng = Math.random, now = Date.now }: { db: AppDatabase
               <SettingsScreen
                 db={db}
                 snapshot={snapshot}
+                motion={motion}
                 onMealDeleted={(mealId) => setSession((current) => forgetMeal(current, mealId))}
                 now={now}
                 onRestored={() => setSession(newSession())}
