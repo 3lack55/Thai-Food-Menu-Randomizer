@@ -3,7 +3,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { AppDatabase } from "../../data/db";
 import { HOME, openFrozen, reducedMotion, wait } from "../../test/motion";
-import { button, noButton, title, type Data } from "../../test/openApp";
+import { button, named, noButton, NOW, title, type Data } from "../../test/openApp";
 
 let db: AppDatabase;
 const open = async (data?: Data) => { db = await openFrozen(data); };
@@ -45,6 +45,12 @@ describe("ไม้เซียมซีตก", () => {
     expect(title()).toBe("ข");
     expect(document.activeElement?.textContent).toBe("ข");
     expect(button("ขอใหม่ (เหลือ 2)")).toBeTruthy();
+  });
+  test("ทุกเมนูพักอยู่ก็ยังมีไม้ตกและได้ผล", async () => {
+    await open({ menus: named("ก"), history: [{ id: "h", menuId: "id-ก", eatenAt: NOW, label: "ก" }] });
+    fireEvent.click(cup());
+    wait(1300);
+    expect(title()).toBe("ก");
   });
   test("สลับแท็บก่อนไม้ถึงพื้น ไม่เสียสิทธิ์และไม่มีผลโผล่มา", async () => {
     await open();
