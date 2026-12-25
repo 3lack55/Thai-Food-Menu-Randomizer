@@ -28,7 +28,8 @@ for (const size of SIZES) {
     await check(page, "หน้าถามครั้งแรก");
     await button(page, "ข้ามไปก่อน").click();
     await expect(button(page, "สุ่มให้เลย")).toBeInViewport({ ratio: 1 });
-    await expect(page.locator(".cup")).toBeInViewport({ ratio: 1 });
+    // กระบอกจบตรงขอบกรอบพอดี WebKit ปัดเศษพิกเซลจึงวัดได้ 0.995 ทั้งที่ไม่ถูกตัด
+    await expect(page.locator(".cup")).toBeInViewport({ ratio: 0.99 });
     await check(page, "สุ่ม");
     await spin(page);
     await expect(button(page, "เอาอันนี้")).toBeInViewport({ ratio: 1 });
