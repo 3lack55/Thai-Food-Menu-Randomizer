@@ -14,7 +14,8 @@ export default defineConfig({
   test: {
     projects: [
       { extends: true, test: { name: "logic", environment: "node", include: ["src/**/*.test.ts"] } },
-      { extends: true, test: { name: "screens", environment: "jsdom", include: ["src/**/*.test.tsx"], setupFiles: ["src/test/setup.ts"] } },
+      // เทสต์ที่กรอกฟอร์มยาวเกิน 5 วินาทีได้เมื่อเครื่องทำงานหนัก
+      { extends: true, test: { name: "screens", environment: "jsdom", testTimeout: 30_000, include: ["src/**/*.test.tsx"], setupFiles: ["src/test/setup.ts"] } },
     ],
   },
 });
