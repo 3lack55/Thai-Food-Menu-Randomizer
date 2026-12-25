@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**สถานะ:** รอเจ้าของตรวจ
+**สถานะ:** Task 1–3 เสร็จแล้ว รอผู้ตรวจ (ชุดตรวจบน iPhone ยังล้ม 3 ข้อ ดูผลใต้ Task 2)
 
 **Goal:** มีชุดตรวจที่เปิดแอปในเบราว์เซอร์จริงทั้งขนาดจอ iPhone และ Android มี README ภาษาไทย และมีผลลองบนมือถือจริงที่บอกชัดว่าอะไรผ่านและอะไรยังไม่ได้ลอง
 
@@ -12,7 +12,7 @@
 
 **Spec:** [docs/thai-menu-randomizer-plan.md](../../thai-menu-randomizer-plan.md) หัวข้อ "ข้อจำกัดที่ต้องรองรับ", "หน้าจอและพฤติกรรม" และ "เฟส 6"
 
-**ไฟล์ที่เตรียมไว้:** [phase-6-files/](phase-6-files/) มีค่าตั้ง เทสต์ และภาพสำหรับ README โครงโฟลเดอร์ตรงกับราก repo
+**ไฟล์ที่เตรียมไว้:** เคยอยู่ใน `phase-6-files/` ตอนนี้ย้ายไปที่ `playwright.config.ts`, `tests/e2e/` และ `docs/design/readme/` แล้ว
 
 ## สิ่งที่จะได้
 
@@ -56,6 +56,7 @@
 | 7 | บันทึกไฟล์สำรอง หาไฟล์เจอ แล้วกู้คืนจากไฟล์นั้นได้ | ✓ | ลองจากแอปที่ติดตั้งแล้ว ไม่ใช่ใน Safari |
 | 8 | เปิดแผ่น "ไม่กินสิ่งนี้" แล้วกดย้อนกลับ แผ่นปิดโดยแอปไม่ปิด | ✓ | ไม่มีปุ่มนี้ |
 | 9 | พิมพ์ค้นหาเมนู กลับหน้าสุ่มแล้วเขย่า ไม่มีกล่องถามเลิกทำการพิมพ์ | ไม่ต้องลอง | ✓ |
+| 10 | หน้าสุ่มเห็นกระบอกเซียมซีครบทั้งอันโดยไม่ต้องเลื่อน | ไม่ต้องลอง | ✓ |
 
 เครื่องที่ติดตั้งไว้แล้วจะไม่เห็นปุ่มในข้อ 1 ไม่ต้องลบแอปเพื่อลองใหม่ เพราะการลบแอปบน iPhone ทำให้ข้อมูลหาย ตอบว่าไม่ได้ลองก็พอ
 
@@ -101,27 +102,29 @@ export function pick(page: Page, role: "checkbox" | "radio", name: string): Prom
 export function spin(page: Page): Promise<void>;                     // จากหน้าสุ่มจนได้ผล
 ```
 
-- [ ] **Step 1: ติดตั้ง** หลังเจ้าของอนุมัติการดาวน์โหลดแล้วเท่านั้น
+- [x] **Step 1: ติดตั้ง** หลังเจ้าของอนุมัติการดาวน์โหลดแล้วเท่านั้น
 
 Run: `npm i -D @playwright/test@^1.66.1` แล้ว `npx playwright install --only-shell chromium webkit`
 Expected: ได้ `chromium_headless_shell-*` และ `webkit-*` ใน `%LOCALAPPDATA%\ms-playwright`
 
-- [ ] **Step 2: ย้ายไฟล์และตั้งค่า**
+- [x] **Step 2: ย้ายไฟล์และตั้งค่า**
 
 - `package.json`: เพิ่ม `"test:e2e": "playwright test"` ใน `scripts` ห้ามเปลี่ยน `test`, `lint` และ `build` เพราะ Cloudflare เรียกอยู่
 - `tsconfig.json`: `"include": ["src", "tests", "vite.config.ts", "playwright.config.ts"]`
 
-- [ ] **Step 3: รันชุดตรวจ**
+- [x] **Step 3: รันชุดตรวจ**
 
 Run: `npm run test:e2e -- --project=android`
 Expected: ผ่าน 11 ข้อ
 
-- [ ] **Step 4: ตรวจว่าของเดิมไม่กระทบ**
+ผล: ผ่าน 11 ข้อ หลังให้สิทธิ์ `accelerometer` กับโปรเจกต์ `android` ใน `playwright.config.ts` เพราะ Chromium ที่มากับ 1.66.1 ค้างสิทธิ์เซนเซอร์ไว้ที่ `prompt` แอปจึงขึ้นปุ่ม "เปิดการเขย่า" ต่างจาก Chrome บน Android ที่อนุญาตมาตั้งแต่ต้น
+
+- [x] **Step 4: ตรวจว่าของเดิมไม่กระทบ**
 
 Run: `npm ci; npm test; npm run lint; npm run build`
 Expected: เทสต์ผ่าน 389 ข้อเท่าเดิม ไม่มีการดาวน์โหลดเบราว์เซอร์ระหว่าง `npm ci` และ `git status` ไม่มี `test-results` หรือ `playwright-report`
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add package.json package-lock.json tsconfig.json playwright.config.ts tests docs/superpowers/plans/phase-6-files
@@ -140,7 +143,7 @@ git commit -m "test: check the built app in a real browser"
 Run: `npm run test:e2e -- --project=iphone`
 Expected: ผ่าน 10 ข้อ ข้าม 1 ข้อ (ออฟไลน์)
 
-- [ ] **Step 2: ถ้ามีข้อที่ล้ม แยกให้ได้ก่อนว่าเป็นของใคร** ดูภาพและลำดับเหตุการณ์จาก `npx playwright show-trace <ไฟล์ trace.zip>`
+- [x] **Step 2: ถ้ามีข้อที่ล้ม แยกให้ได้ก่อนว่าเป็นของใคร** ดูภาพและลำดับเหตุการณ์จาก `npx playwright show-trace <ไฟล์ trace.zip>`
 
 | สาเหตุ | ทำอย่างไร |
 |---|---|
@@ -160,6 +163,15 @@ git add tests
 git commit -m "test: cover the iphone size with webkit"
 ```
 
+**ผล Task 2 (ยังไม่ครบตามที่คาด รอผู้ตรวจตัดสิน)**
+
+- ทั้งชุด 3 รอบได้ผลเหมือนกัน คือผ่าน 18 ล้ม 3 ข้าม 1 ฝั่ง iPhone คือผ่าน 7 ล้ม 3 ข้าม 1
+- ข้อที่ล้มคือ "ทุกหน้าพอดีจอ" ทั้ง 3 ขนาด ที่บรรทัดตรวจว่ากระบอก (`.cup`) อยู่ในจอครบ ได้ 0.995 ถึง 0.998 แทน 1
+- สาเหตุ: WebKit นับกล่องที่จบตรงขอบล่างของกรอบ `overflow: hidden` หายไป 0.5 px เมื่อตำแหน่งบนและความสูงของกรอบมีเศษครึ่งพิกเซล หน้าเปล่าที่ไม่เกี่ยวกับแอปก็เกิด ส่วน Chromium ได้ 1
+- ส่วนที่หายอยู่ในช่องว่างใต้กระบอก ไม่ใช่ตัวภาพ จึงไม่ได้แก้ `src/` หรือเทสต์
+- ลองผ่อนเฉพาะบรรทัดนั้นเป็น 0.99 ชั่วคราวเพื่อดูส่วนที่เหลือ ข้อจัดหน้าบน iPhone ผ่านทั้งหมด แล้วคืนไฟล์เดิม
+- ไม่มีไฟล์ที่ต้องแก้ จึงไม่มี commit ของ Task นี้ เพิ่มข้อ 10 ในรายการลองบนเครื่องจริงแล้ว
+
 ---
 
 ### Task 3: README และกติกา
@@ -169,7 +181,7 @@ git commit -m "test: cover the iphone size with webkit"
 - Move: `phase-6-files/screens.png` ไปที่ `docs/design/readme/screens.png` หลังย้ายแล้ว `phase-6-files/` ต้องไม่เหลือไฟล์
 - Modify: `CLAUDE.md`
 
-- [ ] **Step 1: เขียน `README.md`** เรียงตามนี้ ผู้อ่านคนแรกคือคนที่อยากใช้แอป คนที่สองคือคนที่จะแก้โค้ด เนื้อหาตรวจกับโค้ดก่อนเขียน ห้ามคัดจากแผนโดยไม่เช็ก
+- [x] **Step 1: เขียน `README.md`** เรียงตามนี้ ผู้อ่านคนแรกคือคนที่อยากใช้แอป คนที่สองคือคนที่จะแก้โค้ด เนื้อหาตรวจกับโค้ดก่อนเขียน ห้ามคัดจากแผนโดยไม่เช็ก
 
 1. **วันนี้กินอะไรดี** หนึ่งประโยคว่าคืออะไร ลิงก์ https://kinaraidee.pages.dev และภาพ `docs/design/readme/screens.png` พร้อม alt text ภาษาไทย
 2. **ทำอะไรได้บ้าง** ไม่เกิน 6 ข้อ: สุ่มจากทุกเมนู ชุด หรือที่เลือกเอง, เขย่า ลาก หรือกดปุ่ม, ตัดสิ่งที่แพ้หรือไม่ชอบพร้อมเหตุผล, พักเมนูที่เพิ่งกิน, เพิ่มเมนูเอง, ใช้ออฟไลน์
@@ -180,13 +192,13 @@ git commit -m "test: cover the iphone size with webkit"
 7. **สำหรับคนแก้โค้ด** ใช้ Node ตาม `.node-version`, ตารางคำสั่ง `npm ci`, `npm run dev`, `npm test`, `npm run test:e2e` (ครั้งแรกต้อง `npx playwright install --only-shell chromium webkit`), `npm run lint`, `npm run build` และโครงโฟลเดอร์ `src/` อย่างละบรรทัด
 8. **นำขึ้นเว็บ** Cloudflare Pages ค่าตามหัวข้อ "Cloudflare Pages" ในแผนหลัก, push เข้า `main` แล้วขึ้นเว็บเอง, เปลี่ยนโดเมนแล้วผู้ใช้ไม่เห็นข้อมูลเดิม ต้องให้สำรองก่อน
 
-- [ ] **Step 2: ลองทำตาม README** โคลน repo จากในเครื่องไปโฟลเดอร์ใหม่ แล้วรันทุกคำสั่งในข้อ 7 ตามที่เขียน
+- [x] **Step 2: ลองทำตาม README** โคลน repo จากในเครื่องไปโฟลเดอร์ใหม่ แล้วรันทุกคำสั่งในข้อ 7 ตามที่เขียน
 
 Expected: ทุกคำสั่งผ่าน และทุกลิงก์กับภาพใน README ชี้ไปไฟล์ที่มีจริง
 
-- [ ] **Step 3: เพิ่มใน `CLAUDE.md`** หัวข้อ "กติกาการทำงาน": `- แก้หน้าจอหรือพฤติกรรมของแอปแล้ว ให้รัน npm run test:e2e ผ่านก่อน push ชุดนี้ไม่ได้รันบน Cloudflare`
+- [x] **Step 3: เพิ่มใน `CLAUDE.md`** หัวข้อ "กติกาการทำงาน": `- แก้หน้าจอหรือพฤติกรรมของแอปแล้ว ให้รัน npm run test:e2e ผ่านก่อน push ชุดนี้ไม่ได้รันบน Cloudflare`
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add README.md CLAUDE.md docs
