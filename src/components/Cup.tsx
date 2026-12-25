@@ -1,3 +1,14 @@
+// ไม้อันที่ตกตอนสุ่ม
+function FallingStick() {
+  return (
+    <g transform="rotate(4 110 250)">
+      <rect x="131" y="36" width="10" height="150" rx="5" fill="#F6E0B2" />
+      <path d="M138 60v126h3v-126z" fill="#E3C68C" />
+      <path d="M131 60v-19a5 5 0 0 1 10 0v19z" fill="#E2685C" />
+    </g>
+  );
+}
+
 // กระบอกเซียมซีอยู่ในหน้าเพื่อให้แถบคาดเปลี่ยนตามสีของแอป
 export function Cup() {
   return (
@@ -34,10 +45,8 @@ export function Cup() {
           <path d="M111 50v126h3v-126z" fill="#E3C68C" />
           <path d="M104 50v-19a5 5 0 0 1 10 0v19z" fill="#E2685C" />
         </g>
-        <g transform="rotate(4 110 250)">
-          <rect x="131" y="36" width="10" height="150" rx="5" fill="#F6E0B2" />
-          <path d="M138 60v126h3v-126z" fill="#E3C68C" />
-          <path d="M131 60v-19a5 5 0 0 1 10 0v19z" fill="#E2685C" />
+        <g className="falling-stick in-cup">
+          <FallingStick />
         </g>
       </g>
       <path d="M50 96A60 17 0 0 0 170 96V240A60 17 0 0 1 50 240Z" fill="#DDAA66" />
@@ -51,6 +60,10 @@ export function Cup() {
         <path d="M-7 3q7 8 14 0" fill="none" stroke="#3A2A22" strokeWidth="3.400" strokeLinecap="round" />
         <ellipse cx="-33" cy="8" rx="7" ry="4.500" fill="#FFB3A6" />
         <ellipse cx="33" cy="8" rx="7" ry="4.500" fill="#FFB3A6" />
+      </g>
+      {/* ไม้อันเดียวกันหลังพ้นปากกระบอก วาดทีหลังสุดจึงตกลงมาข้างหน้า */}
+      <g className="falling-stick in-front">
+        <FallingStick />
       </g>
     </svg>
   );

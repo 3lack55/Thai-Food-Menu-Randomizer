@@ -1,5 +1,4 @@
-import { useRef, useState } from "react";
-import { Cup } from "../../components/Cup";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { FoodArt } from "../../components/FoodArt";
 import { CaretIcon } from "../../components/icons";
 import { useSave } from "../../components/save";
@@ -8,7 +7,9 @@ import { confirmSafe, undoConfirmedSafe } from "../../data/menus";
 import { recordMeal, saveSettings, type Snapshot } from "../../data/snapshot";
 import { buildLabel, CATEGORY_SHORT_LABELS } from "../../domain/label";
 import { NO_FILTERS, type Filters } from "../../domain/pick";
+import { canReroll } from "../../domain/round";
 import type { Category, Rng } from "../../domain/types";
+import { CupStage, DROP_MS } from "./CupStage";
 import { CutMenusSheet } from "./CutMenusSheet";
 import { FilterBar } from "./FilterBar";
 import { MenuPickerSheet } from "./MenuPickerSheet";
@@ -36,20 +37,50 @@ const EMPTY_TEXTS = {
 
 export function RandomScreen({ db, snapshot, session: stored, onSession, rng, now, onManage }: RandomScreenProps) {
   const [sheet, setSheet] = useState<"scope" | "picker" | "cut" | "exclusions" | null>(null);
+  const [dropping, setDropping] = useState(false);
+  const [saving, setSaving] = useState(false);
   const scopeButton = useRef<HTMLButtonElement>(null);
   const save = useSave();
   const session = activeSession(stored, snapshot);
   const pool = poolOf(session, snapshot, now());
   const menu = currentMenu(session, snapshot);
   const result = session.round.current;
-  const spinAgain = () => onSession((current) => spinSession(current, snapshot, rng, now()));
+  const canSpin =
+    pool.fresh.length > 0 && (!result || (session.mealId === null && !saving && canReroll(session.round)));
+  // สุ่มจริงตอนไม้ถึงพื้น ออกจากหน้ากลางทางจึงไม่เสียสิทธิ์ขอใหม่
+  const reveal = () => {
+    setDropping(false);
+    onSession((current) => spinSession(current, snapshot, rng, now()));
+  };
+  const drop = () => {
+    if (canSpin) setDropping(true);
+  };
+  // ปุ่มสุ่ม การแตะกระบอก และปุ่มขอใหม่ กดซ้ำระหว่างไม้ตกคือข้าม
+  const spinOrSkip = () => {
+    if (dropping || window.matchMedia("(prefers-reduced-motion: reduce)").matches) reveal();
+    else drop();
+  };
+  const land = useEffectEvent(reveal);
+
+  useEffect(() => {
+    if (!dropping) return;
+    const timer = setTimeout(() => land(), DROP_MS);
+    return () => clearTimeout(timer);
+  }, [dropping]);
+
+  const cup = <CupStage dropping={dropping} hint="แตะหรือลากกระบอกไปมา" onTap={spinOrSkip} onShaken={drop} />;
 
   if (menu && result) {
-    const accept = () =>
-      save(async () => {
+    // ขอใหม่: ซ่อนผลเดิมระหว่างไม้ตก จะได้กดรับไม่ได้
+    if (dropping) return <div className="home">{cup}</div>;
+    const accept = async () => {
+      setSaving(true);
+      await save(async () => {
         const mealId = await recordMeal(db, { menuId: menu.id, eatenAt: now(), label: buildLabel(menu, result) });
         onSession((current) => ({ ...current, mealId }));
       });
+      setSaving(false);
+    };
     return (
       <ResultView
         // ผลใหม่เริ่ม state ของหน้าผลใหม่ และย้ายโฟกัสอีกครั้ง
@@ -59,8 +90,9 @@ export function RandomScreen({ db, snapshot, session: stored, onSession, rng, no
         menu={menu}
         result={result}
         hasOthers={pool.fresh.length > 0}
-        onAccept={accept}
-        onReroll={spinAgain}
+        saving={saving}
+        onAccept={() => void accept()}
+        onReroll={spinOrSkip}
         onRestart={() => onSession(restart)}
       />
     );
@@ -124,10 +156,7 @@ export function RandomScreen({ db, snapshot, session: stored, onSession, rng, no
           {EMPTY_TEXTS[empty]}
         </div>
       ) : (
-        <button type="button" className="stage" aria-label="แตะกระบอกเซียมซีเพื่อสุ่ม" onClick={spinAgain}>
-          <span className="stage-hint">แตะกระบอกเพื่อสุ่ม</span>
-          <Cup />
-        </button>
+        cup
       )}
 
       {(!empty || cutLabel) && (
@@ -151,7 +180,7 @@ export function RandomScreen({ db, snapshot, session: stored, onSession, rng, no
 
       <div className="actions">
         {empty === null && (
-          <button type="button" className="primary" onClick={spinAgain}>
+          <button type="button" className="primary" onClick={spinOrSkip}>
             สุ่มให้เลย
           </button>
         )}

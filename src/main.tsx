@@ -14,6 +14,7 @@ import "@fontsource/anuphan/thai-700.css";
 import "./styles/themes.css";
 import "./styles/app.css";
 import "./styles/manage.css";
+import "./styles/motion.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("#root not found");

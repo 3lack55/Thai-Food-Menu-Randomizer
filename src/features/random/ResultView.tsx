@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import stick from "../../assets/stick.svg";
 import { FoodArt } from "../../components/FoodArt";
 import { AskIcon } from "../../components/icons";
@@ -15,26 +15,20 @@ type Props = {
   menu: MenuItem;
   result: PickResult;
   hasOthers: boolean;
-  onAccept: () => Promise<unknown>;
+  saving: boolean;
+  onAccept: () => void;
   onReroll: () => void;
   onRestart: () => void;
 };
 
-export function ResultView({ session, snapshot, menu, result, hasOthers, onAccept, onReroll, onRestart }: Props) {
+export function ResultView({ session, snapshot, menu, result, hasOthers, saving, onAccept, onReroll, onRestart }: Props) {
   const { customNames, settings } = snapshot;
   const title = useRef<HTMLHeadingElement>(null);
-  const [saving, setSaving] = useState(false);
 
   // ปุ่มที่กดเมื่อครู่หายไปแล้ว ย้ายโฟกัสมาที่ชื่อเมนูให้โปรแกรมอ่านหน้าจออ่านผล
   useEffect(() => {
     title.current?.focus();
   }, []);
-
-  const accept = async () => {
-    setSaving(true);
-    await onAccept();
-    setSaving(false);
-  };
 
   const options = optionLabels(menu, result);
   const warnings = warningTexts(result.warnings, customNames);
@@ -86,7 +80,7 @@ export function ResultView({ session, snapshot, menu, result, hasOthers, onAccep
         )}
         <div className="actions">
           {!accepted && (
-            <button type="button" className="primary" disabled={saving} onClick={() => void accept()}>
+            <button type="button" className="primary" disabled={saving} onClick={onAccept}>
               เอาอันนี้
             </button>
           )}
