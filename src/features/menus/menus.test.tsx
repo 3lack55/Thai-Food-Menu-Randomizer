@@ -138,7 +138,7 @@ describe("แก้ ซ่อน และลบ", () => {
     await user.click(button("บันทึก"));
     await closed();
     await user.click(button("สุ่ม"));
-    await user.click(button("ตัดออก 1 เมนู"));
+    await user.click(await screen.findByRole("button", { name: "ตัดออก 1 เมนู" }));
     expect(screen.getByText("มีผักชี (แพ้)")).toBeTruthy();
     await user.click(button("เสร็จ"));
     await db.customIngredients.clear();

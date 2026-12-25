@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import stick from "../../assets/stick.svg";
-import { FoodArt } from "../../components/FoodArt";
+import { DishArt } from "../../components/DishArt";
 import { AskIcon } from "../../components/icons";
 import type { Snapshot } from "../../data/snapshot";
 import { customAllergyNote, optionLabels, warningTexts } from "../../domain/label";
@@ -39,7 +39,7 @@ export function ResultView({ session, snapshot, menu, result, hasOthers, saving,
   return (
     <div className="result">
       <div className="result-art">
-        <FoodArt category={menu.category} friedEgg={result.addOn?.name === "ไข่ดาว"} />
+        <DishArt menu={menu} protein={result.protein} addOn={result.addOn?.name} />
         <img className="stick" src={stick} alt="" />
       </div>
       <div className="result-card">

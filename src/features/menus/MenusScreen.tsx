@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { ChipGroup } from "../../components/ChipGroup";
-import { FoodArt } from "../../components/FoodArt";
+import { DishArt } from "../../components/DishArt";
 import { HeartIcon } from "../../components/icons";
 import { useSave } from "../../components/save";
 import type { AppDatabase } from "../../data/db";
@@ -43,7 +43,7 @@ export function MenusScreen({ db, snapshot }: { db: AppDatabase; snapshot: Snaps
             onClick={() => setEditing({ menu })}
           >
             <span className="category-art">
-              <FoodArt category={menu.category} />
+              <DishArt menu={menu} />
             </span>
             <span>
               {menu.name}

@@ -1,7 +1,6 @@
 // src/App.test.tsx
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import riceEgg from "./assets/rice-egg.svg";
 import type { AppDatabase } from "./data/db";
 import { allergy, dislike, makeMenu, reason } from "./domain/testFixtures";
 import { button, named, noButton, NOW, openApp, title, type Data } from "./test/openApp";
@@ -28,7 +27,7 @@ describe("สุ่มและขอใหม่", () => {
       expect(title()).toBe("ข้าวผัดกะเพรา");
       expect(within(screen.getByRole("list", { name: "รายละเอียด" })).getAllByRole("listitem").map((item) => item.textContent))
         .toEqual(["หมูกรอบ", "เผ็ดกลาง", "ไข่ดาว"]);
-      expect(document.querySelector(".food-art")?.getAttribute("src")).toBe(riceEgg);
+      expect(document.querySelector<SVGElement>(".result .food-art")?.dataset.picture).toBe("ข้าวผัดกะเพรา");
       expect(document.activeElement?.textContent).toBe("ข้าวผัดกะเพรา");
       await user.click(button("เริ่มใหม่"));
     }
